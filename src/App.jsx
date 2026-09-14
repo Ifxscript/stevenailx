@@ -18,6 +18,11 @@ const LoginPage     = lazy(() => import('./pages/admin/LoginPage'));
 const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard'));
 const BlogEditorPage = lazy(() => import('./pages/BlogEditorPage'));
 
+import MaintenancePage from './pages/MaintenancePage';
+
+// Set to true to suspend public access, false to restore full site
+const IS_SUSPENDED = true;
+
 function LoaderRemover() {
   const { loading } = useLandingPage();
 
@@ -36,6 +41,10 @@ function LoaderRemover() {
 }
 
 function App() {
+  if (IS_SUSPENDED) {
+    return <MaintenancePage />;
+  }
+
   return (
     <Router>
       <AuthProvider>
