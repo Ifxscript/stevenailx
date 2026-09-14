@@ -16,8 +16,8 @@ export default function MaintenancePage() {
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
-      backgroundColor: '#0c0c0e',
-      color: '#f4f4f5',
+      background: 'linear-gradient(145deg, #FAF4F5 0%, #FFFFFF 50%, #F7EAEF 100%)',
+      color: '#4A0E17',
       fontFamily: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
       padding: '24px',
       boxSizing: 'border-box'
@@ -25,30 +25,32 @@ export default function MaintenancePage() {
       <div style={{
         maxWidth: '480px',
         width: '100%',
-        backgroundColor: '#18181b',
-        border: '1px solid #27272a',
-        borderRadius: '16px',
-        padding: '36px 32px',
+        backgroundColor: '#FFFFFF',
+        border: '1px solid #ECD5DC',
+        borderRadius: '20px',
+        padding: '40px 32px',
         textAlign: 'center',
-        boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.5)'
+        boxShadow: '0 25px 50px -12px rgba(90, 16, 28, 0.12), 0 0 0 1px rgba(128, 0, 32, 0.04)'
       }}>
+        {/* Burgundy Icon Badge */}
         <div style={{
-          width: '56px',
-          height: '56px',
+          width: '64px',
+          height: '64px',
           borderRadius: '50%',
-          backgroundColor: '#27272a',
+          backgroundColor: '#6A101E',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          margin: '0 auto 20px auto'
+          margin: '0 auto 24px auto',
+          boxShadow: '0 8px 16px -4px rgba(106, 16, 30, 0.35)'
         }}>
           <svg
-            width="28"
-            height="28"
+            width="30"
+            height="30"
             viewBox="0 0 24 24"
             fill="none"
-            stroke="#f59e0b"
-            strokeWidth="2"
+            stroke="#FFFFFF"
+            strokeWidth="2.2"
             strokeLinecap="round"
             strokeLinejoin="round"
           >
@@ -59,46 +61,50 @@ export default function MaintenancePage() {
         </div>
 
         <h1 style={{
-          fontSize: '1.5rem',
-          fontWeight: '600',
+          fontSize: '1.65rem',
+          fontWeight: '700',
           margin: '0 0 12px 0',
           letterSpacing: '-0.025em',
-          color: '#ffffff'
+          color: '#520B16'
         }}>
-          Service Temporarily Unavailable
+          Service Unavailable
         </h1>
 
         <p style={{
-          fontSize: '0.95rem',
-          lineHeight: 1.6,
-          color: '#a1a1aa',
-          margin: '0 0 24px 0'
+          fontSize: '0.98rem',
+          lineHeight: 1.65,
+          color: '#6E5157',
+          margin: '0 0 28px 0'
         }}>
-          Access to this application has been temporarily suspended pending administrative review and account reconciliation.
+          Access to this application is temporarily suspended pending administrative review and account reconciliation.
         </p>
 
+        {/* Status Pill Box */}
         <div style={{
-          padding: '12px 16px',
-          backgroundColor: '#09090b',
-          borderRadius: '8px',
-          border: '1px solid #27272a',
-          fontSize: '0.8rem',
-          color: '#71717a',
+          padding: '12px 18px',
+          backgroundColor: '#FBF2F4',
+          borderRadius: '10px',
+          border: '1px solid #E8CAD2',
+          fontSize: '0.82rem',
+          fontWeight: '600',
+          color: '#6A101E',
           display: 'flex',
           justifyContent: 'space-between',
-          alignItems: 'center'
+          alignItems: 'center',
+          letterSpacing: '0.04em'
         }}>
-          <span>STATUS: SUSPENDED</span>
+          <span>STATUS: INACTIVE</span>
           <span>REF: ACC-503</span>
         </div>
 
         <p style={{
-          fontSize: '0.8rem',
-          color: '#71717a',
-          marginTop: '20px',
-          marginBottom: 0
+          fontSize: '0.82rem',
+          color: '#8C6C73',
+          marginTop: '24px',
+          marginBottom: 0,
+          lineHeight: 1.5
         }}>
-          If you are the site owner, please contact your service administrator.
+          If you are the account owner, please contact your service administrator.
         </p>
       </div>
     </main>
