@@ -21,7 +21,7 @@ const BlogEditorPage = lazy(() => import('./pages/BlogEditorPage'));
 import MaintenancePage from './pages/MaintenancePage';
 
 // Set to true to suspend public access, false to restore full site
-const IS_SUSPENDED = true;
+const IS_SUSPENDED = false;
 
 function LoaderRemover() {
   const { loading } = useLandingPage();
