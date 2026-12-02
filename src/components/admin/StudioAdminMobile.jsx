@@ -1004,7 +1004,7 @@ function StudioPhotosSect({ photos, onChange, mark }) {
    MAIN COMPONENT
    ══════════════════════════════════════════════════════════ */
 export default function StudioAdminMobile() {
-  const { currentUser } = useAuth();
+  useAuth();
   const [page,        setPage]        = useState(null);
   const [dirtyFields, setDirtyFields] = useState(new Set());
   const [loading,     setLoading]     = useState(true);

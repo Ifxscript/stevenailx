@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react';
 import { db } from '../../lib/firebase';
 import { doc, getDoc, updateDoc } from 'firebase/firestore';
-import { uploadToImgBB } from '../../lib/imgbb';
 import { useMobile } from '../../hooks/useMobile';
 import {
   Plus, Trash2, Loader2, Edit3, Layout
@@ -25,7 +24,6 @@ function PortfolioManager() {
 
   // Modal & Tag States
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [isUploadingDraft, setIsUploadingDraft] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [editingIndex, setEditingIndex] = useState(null);
 
@@ -178,41 +176,6 @@ function PortfolioManager() {
     }
   };
 
-
-
-  const handleDraftUpload = async (e) => {
-    const files = Array.from(e.target.files);
-    if (files.length === 0) return;
-    setIsUploadingDraft(true);
-    try {
-      if (files.length === 1) {
-        const url = await uploadToImgBB(files[0]);
-        setDraftPhoto(prev => ({ ...prev, image: url }));
-      } else {
-        const newPhotos = [];
-        for (let i = 0; i < files.length; i++) {
-          const file = files[i];
-          const url = await uploadToImgBB(file);
-          let name = file.name.substring(0, file.name.lastIndexOf('.')) || file.name;
-          name = name.replace(/[-_]/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
-          newPhotos.push({
-            id: Date.now() + i,
-            image: url,
-            title: name,
-            category: draftPhoto.category || "nails"
-          });
-        }
-        setItems(prev => [...prev, ...newPhotos]);
-        setIsModalOpen(false);
-        setDraftPhoto({ title: "", category: "nails", image: "" });
-      }
-    } catch (err) {
-      console.error("Upload error:", err);
-      alert("Failed to upload one or more images.");
-    } finally {
-      setIsUploadingDraft(false);
-    }
-  };
 
 
   const galleryEditorCanvas = (

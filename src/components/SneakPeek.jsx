@@ -3,7 +3,7 @@ import './SneakPeek.css';
 
 const MAX_IMAGES = 5;
 
-function SneakPeek({ data, title, exploreLabel, onExplore }) {
+function SneakPeek({ data, title, onExplore }) {
   const images = (data || []).slice(0, MAX_IMAGES);
   const count = images.length;
 

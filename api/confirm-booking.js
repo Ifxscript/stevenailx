@@ -48,9 +48,11 @@ export default async function handler(req, res) {
       return res.status(200).json({ confirmed: true });
     }
 
-    // 3. Reference must match what we stored when the booking was created
-    if (booking.paystackReference !== reference) {
-      console.error(`[confirm-booking] Reference mismatch: stored=${booking.paystackReference} received=${reference}`);
+    // 3. Reference must match what we stored when the booking was created,
+    //    or Paystack metadata must explicitly bind this transaction to bookingId (resumed payment)
+    const metaBookingId = paystackData.data.metadata?.bookingId;
+    if (booking.paystackReference !== reference && metaBookingId !== bookingId) {
+      console.error(`[confirm-booking] Reference mismatch: stored=${booking.paystackReference} received=${reference} metaBookingId=${metaBookingId}`);
       return res.status(400).json({ error: 'Reference mismatch' });
     }
 
@@ -61,14 +63,16 @@ export default async function handler(req, res) {
     }
 
     // 5. Write confirmation — Admin SDK bypasses Firestore security rules, client SDK cannot do this
+    const paymentStatus = booking.depositOption === 'full' ? 'full_paid' : 'deposit_paid';
     await bookingRef.update({
       status: 'confirmed',
-      paymentStatus: 'deposit_paid',
+      paymentStatus,
+      paystackReference: reference,
       amountPaid,
       updatedAt: new Date().toISOString(),
     });
 
-    return res.status(200).json({ confirmed: true, amountPaid });
+    return res.status(200).json({ confirmed: true, amountPaid, paymentStatus });
   } catch (err) {
     console.error('[confirm-booking]', err);
     return res.status(500).json({ error: 'Confirmation failed' });

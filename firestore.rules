@@ -14,6 +14,19 @@ service cloud.firestore {
       );
     }
 
+    function isMarketer() {
+      return isSignedIn() && (
+        request.auth.token.email in
+          get(/databases/$(database)/documents/site_content/landing_page).data.security.marketerEmails
+      );
+    }
+
+    // Blog settings: public read, admin or marketer write
+    match /site_content/blog_settings {
+      allow read: if true;
+      allow write: if isAdmin() || isMarketer();
+    }
+
     // Site content (landing page, settings): public read, admin write only
     match /site_content/{document=**} {
       allow read: if true;
@@ -33,9 +46,13 @@ service cloud.firestore {
       allow read: if true;
       allow write: if isAdmin();
     }
+    match /blogs/{doc} {
+      allow read: if true;
+      allow write: if isAdmin() || isMarketer();
+    }
     match /posts/{doc} {
       allow read: if true;
-      allow write: if isAdmin();
+      allow write: if isAdmin() || isMarketer();
     }
 
     // Reviews: public read, signed-in create, admin manage

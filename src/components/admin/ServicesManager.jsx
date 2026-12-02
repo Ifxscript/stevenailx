@@ -31,10 +31,9 @@ function ServicesManager() {
   const [saving, setSaving] = useState(false);
   const [activeSection, setActiveSection] = useState({ type: 'teasers' });
   const [uploadingTeaser, setUploadingTeaser] = useState(null);
-  const [isTeaserModalOpen, setIsTeaserModalOpen] = useState(false);
-  const [isUploadingTeaserDraft, setIsUploadingTeaserDraft] = useState(false);
-  const [teaserListType, setTeaserListType] = useState('main'); // 'main' or 'other'
-  const [draftTeaser, setDraftTeaser] = useState({
+  const [, setIsTeaserModalOpen] = useState(false);
+  const [, setTeaserListType] = useState('main'); // 'main' or 'other'
+  const [, setDraftTeaser] = useState({
     title: "",
     description: "",
     image: ""
@@ -178,16 +177,6 @@ function ServicesManager() {
     } finally {
       setUploadingTeaser(null);
     }
-  };
-
-
-
-  const isTabActive = (type, catId, sIdx, secIdx = null) => {
-    if (type === 'teasers') return activeSection.type === 'teasers';
-    if (type === 'category') return activeSection.type === 'category' && activeSection.catId === catId;
-    const isSector = activeSection.type === 'sector' && activeSection.catId === catId && activeSection.sIdx === sIdx;
-    if (secIdx !== null) return isSector && activeSection.secIdx === secIdx;
-    return isSector && (activeSection.secIdx === null || activeSection.secIdx === undefined);
   };
 
 
@@ -387,38 +376,6 @@ function ServicesManager() {
   const nailServiceCount = catalog.nails?.services?.reduce((acc, cat) => acc + (cat.sections || []).reduce((sAcc, sec) => sAcc + (sec.items || []).length, 0), 0) || 0;
   const salonServiceCount = catalog.salon?.services?.reduce((acc, cat) => acc + (cat.sections || []).reduce((sAcc, sec) => sAcc + (sec.items || []).length, 0), 0) || 0;
 
-
-  const getActiveSectionId = () => {
-    if (activeSection.type === 'teasers') return 'teasers';
-    if (activeSection.type === 'category') return activeSection.catId;
-    if (activeSection.type === 'sector') {
-      if (activeSection.secIdx !== null && activeSection.secIdx !== undefined) {
-        return `${activeSection.catId}-${activeSection.sIdx}-${activeSection.secIdx}`;
-      }
-      return `${activeSection.catId}-${activeSection.sIdx}`;
-    }
-    return null;
-  };
-
-  const handleMobileSectionChange = (id) => {
-    if (!id) return;
-    if (id === 'teasers') setActiveSection({ type: 'teasers' });
-    else if (id === 'nails') setActiveSection({ type: 'category', catId: 'nails' });
-    else if (id.startsWith('nails-')) {
-      const parts = id.split('-');
-      setActiveSection({ type: 'sector', catId: 'nails', sIdx: parseInt(parts[1]) });
-    }
-    else if (id === 'salon') setActiveSection({ type: 'category', catId: 'salon' });
-    else if (id.startsWith('salon-')) {
-      const parts = id.split('-');
-      if (parts.length === 2) {
-        setActiveSection({ type: 'sector', catId: 'salon', sIdx: parseInt(parts[1]) });
-      } else if (parts.length === 3) {
-        setActiveSection({ type: 'sector', catId: 'salon', sIdx: parseInt(parts[1]), secIdx: parseInt(parts[2]) });
-      }
-    }
-  };
-
   const editorCanvas = (
     <>
       {activeSection.type === 'teasers' && (
@@ -613,56 +570,6 @@ function ServicesManager() {
       {/* JSON Import button for Salon is handled in the sector view if needed, or we can add it here. */}
     </>
   );
-
-  const servicesSections = [
-    {
-      id: 'teasers',
-      label: 'Homepage Teasers',
-      icon: <Layout size={20} />,
-      component: editorCanvas
-    },
-    {
-      id: 'nails',
-      label: 'Nail Studio Prices',
-      icon: <Sparkles size={20} />,
-      onAdd: () => addCategory('nails'),
-      component: editorCanvas,
-      children: catalog.nails?.services?.map((serviceCat, sIdx) => ({
-        id: `nails-${sIdx}`,
-        label: serviceCat.category,
-        isNew: serviceCat.isNew,
-        onRename: (newName) => updateCategoryName('nails', sIdx, newName),
-        onDelete: () => deleteCategory('nails', sIdx),
-        component: editorCanvas
-      }))
-    },
-    {
-      id: 'salon',
-      label: 'Beauty Salon',
-      icon: <Scissors size={20} />,
-      onAdd: () => addCategory('salon'),
-      children: catalog.salon?.services?.map((serviceCat, sIdx) => {
-        const hasSub = (serviceCat.sections || []).length > 1 || (serviceCat.sections?.[0]?.title);
-        return {
-          id: `salon-${sIdx}`,
-          label: serviceCat.category,
-          isNew: serviceCat.isNew,
-          onRename: (newName) => updateCategoryName('salon', sIdx, newName),
-          onAdd: () => addSection('salon', sIdx),
-          onDelete: () => deleteCategory('salon', sIdx),
-          component: !hasSub ? editorCanvas : undefined,
-          children: hasSub ? serviceCat.sections?.map((section, secIdx) => ({
-            id: `salon-${sIdx}-${secIdx}`,
-            label: section.title || serviceCat.category,
-            isNew: section.isNew,
-            onRename: (newName) => updateSectionTitle('salon', sIdx, secIdx, newName),
-            onDelete: () => deleteSection('salon', sIdx, secIdx),
-            component: editorCanvas
-          })) : undefined
-        };
-      })
-    }
-  ];
 
   const hasChanges = JSON.stringify(catalog) !== JSON.stringify(originalCatalog) || 
                      JSON.stringify(teaserItems) !== JSON.stringify(originalTeaserItems) ||

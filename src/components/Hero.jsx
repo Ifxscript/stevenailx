@@ -1,188 +1,137 @@
 import { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
+import { Award, ArrowDownRight } from 'lucide-react';
 import { useLandingPage } from '../context/LandingPageContext';
 import { useBooking } from '../context/BookingContext';
+import './Hero.css';
 
-const TEXT_LIMITS = {
-  desktop: {
-    heading: { maxLines: 2, maxCharsPerLine: 40, totalChars: 80 },
-    subheading: { maxLines: 2, maxCharsPerLine: 60, totalChars: 120 },
-  },
-  mobile: {
-    heading: { maxLines: 2, maxCharsPerLine: 30, totalChars: 60 },
-    subheading: { maxLines: 2, maxCharsPerLine: 44, totalChars: 88 },
-  },
-};
-
-function truncateWithLineControl(text, limits) {
-  if (!text) return '';
-
-  const cleanedText = text.replace(/\s+/g, ' ').trim();
-  const hardTrimmed =
-    cleanedText.length > limits.totalChars
-      ? `${cleanedText.slice(0, limits.totalChars - 1).trimEnd()}...`
-      : cleanedText;
-
-  const words = hardTrimmed.split(' ');
-  const lines = [];
-  let currentLine = '';
-
-  for (const word of words) {
-    const nextLine = currentLine ? `${currentLine} ${word}` : word;
-    if (nextLine.length <= limits.maxCharsPerLine) {
-      currentLine = nextLine;
-      continue;
-    }
-
-    if (currentLine) lines.push(currentLine);
-    currentLine = word;
-
-    if (lines.length >= limits.maxLines) break;
+function getAbujaTime() {
+  try {
+    return new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Africa/Lagos',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: false,
+    }).format(new Date());
+  } catch {
+    return new Date().toTimeString().slice(0, 8);
   }
-
-  if (currentLine && lines.length < limits.maxLines) lines.push(currentLine);
-
-  if (lines.length > limits.maxLines) lines.length = limits.maxLines;
-  if (lines.length === limits.maxLines && hardTrimmed.length < cleanedText.length) {
-    lines[lines.length - 1] = `${lines[lines.length - 1].replace(/\.*$/, '')}...`;
-  }
-
-  return lines.join('\n');
 }
 
-// Animation variants for the cinematic reveal
-const containerVariants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.15,
-      delayChildren: 0.4
-    }
-  }
-};
-
-const itemVariants = {
-  hidden: { opacity: 0, y: 30 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: 1.2,
-      ease: [0.215, 0.61, 0.355, 1]
-    }
-  }
-};
-
-const imageVariants = {
-  hidden: { opacity: 0, scale: 1.05, x: 20 },
-  visible: {
-    opacity: 1,
-    scale: 1,
-    x: 0,
-    transition: {
-      duration: 2.2,
-      ease: [0.215, 0.61, 0.355, 1]
-    }
-  }
-};
-
 function Hero() {
-  const { hero } = useLandingPage();
+  const { hero, about } = useLandingPage();
   const { openBookingDrawer } = useBooking();
   const slides = useMemo(() => hero.slides || [], [hero.slides]);
-  const [activeImageIndex, setActiveImageIndex] = useState(0);
-  const [isMobile, setIsMobile] = useState(() =>
-    typeof window !== 'undefined' ? window.matchMedia('(max-width: 768px)').matches : false
-  );
+  const [activeSlideIndex, setActiveSlideIndex] = useState(0);
+  const [abujaTime, setAbujaTime] = useState(getAbujaTime);
+
+  useEffect(() => {
+    const id = window.setInterval(() => setAbujaTime(getAbujaTime()), 1000);
+    return () => window.clearInterval(id);
+  }, []);
 
   useEffect(() => {
     if (!hero.rotation?.enabled || slides.length <= 1) return undefined;
 
     const intervalId = window.setInterval(() => {
-      setActiveImageIndex((current) => (current + 1) % slides.length);
-    }, hero.rotation.intervalMs || 3500);
+      setActiveSlideIndex((current) => (current + 1) % slides.length);
+    }, hero.rotation.intervalMs || 4500);
 
     return () => window.clearInterval(intervalId);
   }, [slides, hero.rotation]);
 
-  useEffect(() => {
-    const mediaQuery = window.matchMedia('(max-width: 768px)');
-    const onChange = () => setIsMobile(mediaQuery.matches);
-    mediaQuery.addEventListener('change', onChange);
-    return () => mediaQuery.removeEventListener('change', onChange);
-  }, []);
+  const activeSlide = slides[activeSlideIndex] || null;
+  const heading = activeSlide?.heading || 'Luxury nail artistry crafted for you';
+  const subheading = activeSlide?.subheading || 'In-studio at Saham Plaza, Abuja or luxury Home Service at your doorstep.';
 
-  const activeSlide = slides[activeImageIndex] || null;
-  const limits = isMobile ? TEXT_LIMITS.mobile : TEXT_LIMITS.desktop;
-  const safeHeading = truncateWithLineControl(activeSlide?.heading, limits.heading);
-  const safeSubheading = truncateWithLineControl(activeSlide?.subheading, limits.subheading);
+  // Today's studio hours label for bottom strip
+  const todayLabel = useMemo(() => {
+    const dayName = new Date().toLocaleDateString('en-US', { weekday: 'long' }).toLowerCase();
+    const todayEntry = (about?.hours || []).find(h => h.name?.toLowerCase() === dayName);
+    if (!todayEntry) return 'SAHAM PLAZA, ABUJA';
+    if (!todayEntry.isOpen) return 'CLOSED TODAY';
+    return `OPEN · ${todayEntry.hours.replace(/12:00 am/i, '12:00 pm')}`;
+  }, [about?.hours]);
 
   return (
-    <section className="hero" id="home">
-      <motion.div 
-        className="hero-container"
-        variants={containerVariants}
-        initial="hidden"
-        animate="visible"
-      >
-        
-        <div className="hero-text">
-          <AnimatePresence mode="wait">
-            {activeSlide && (
-              <motion.div
-                className="hero-copy-block"
-                key={`hero-copy-${activeSlide.id}`}
-                variants={containerVariants}
-                initial="hidden"
-                animate="visible"
-                exit="hidden"
-              >
-                <motion.h1 variants={itemVariants}>{safeHeading}</motion.h1>
-                <motion.p variants={itemVariants}>{safeSubheading}</motion.p>
-              </motion.div>
-            )}
-          </AnimatePresence>
-          
-          <motion.div 
-            className="hero-buttons" 
-            variants={itemVariants}
-            initial="hidden"
-            animate="visible"
+    <section className="hero-video-section" id="home">
+      {/* Full-bleed looping studio video */}
+      <video
+        className="hero-bg-video"
+        src="/studio-video.mp4"
+        autoPlay
+        muted
+        loop
+        playsInline
+        preload="auto"
+      />
+      <div className="hero-bg-scrim" aria-hidden="true" />
+
+      <div className="hero-video-inner">
+        <div className="hero-video-content">
+          {/* Frosted badge pill */}
+          <motion.div
+            className="hero-award-pill"
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, ease: 'easeOut' }}
           >
+            <Award size={14} />
+            <span>Abuja&apos;s Premier Nail &amp; Beauty Studio</span>
+          </motion.div>
+
+          {/* Bold white editorial headline */}
+          <AnimatePresence mode="wait">
+            <motion.h1
+              key={activeSlide?.id || 'default-heading'}
+              className="hero-video-headline"
+              initial={{ opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              transition={{ duration: 0.65, ease: [0.215, 0.61, 0.355, 1] }}
+            >
+              {heading}
+            </motion.h1>
+          </AnimatePresence>
+
+          {/* Frosted glass CTA card */}
+          <motion.div
+            className="hero-glass-card"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, delay: 0.12, ease: 'easeOut' }}
+          >
+            <p className="hero-glass-subcopy">{subheading}</p>
             <button
-              className="btn-primary"
-              onClick={openBookingDrawer}
+              type="button"
+              className="hero-glass-cta"
+              onClick={() => openBookingDrawer()}
             >
               Book Appointment
             </button>
-            <a
-              href="#services"
-              className="btn-secondary"
-            >
-              View Services
-            </a>
           </motion.div>
+
+          <motion.a
+            href="#services"
+            className="hero-secondary-link"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.7, delay: 0.25 }}
+          >
+            <span>Explore Services &amp; Prices</span>
+            <ArrowDownRight size={15} />
+          </motion.a>
         </div>
 
-        <div className="hero-image-wrapper">
-          <AnimatePresence mode="popLayout">
-            {activeSlide && (
-              <motion.img
-                key={activeSlide.id}
-                src={activeSlide.src}
-                alt={activeSlide.alt}
-                className="hero-image"
-                variants={imageVariants}
-                initial="hidden"
-                animate="visible"
-                exit={{ opacity: 0, scale: 0.95, transition: { duration: 0.4 } }}
-              />
-            )}
-          </AnimatePresence>
+        {/* Bottom hairline metadata strip */}
+        <div className="hero-bottom-strip">
+          <span className="hero-strip-item">
+            ABUJA <span className="hero-strip-bracket">[ {abujaTime} ]</span>
+          </span>
+          <span className="hero-strip-item">{todayLabel}</span>
         </div>
-
-      </motion.div>
+      </div>
     </section>
   );
 }

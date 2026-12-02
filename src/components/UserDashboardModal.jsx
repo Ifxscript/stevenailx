@@ -1,20 +1,20 @@
-import { useState, useEffect, useMemo, useRef } from 'react';
+import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  X, UserRound, CalendarHeart, Phone, LogOut, ChevronRight,
-  Check, Clock, MessageCircle, Loader2, Calendar, MapPin,
-  History, Settings, ShieldCheck, Mail, Star, Plus,
-  CreditCard
+  X, UserRound, CalendarHeart, LogOut, ChevronRight,
+  Check, Clock, MessageCircle, Loader2,
+  Settings, ShieldCheck, Star, Plus,
+  CreditCard, Home
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useBooking } from '../context/BookingContext';
 import { useLandingPage } from '../context/LandingPageContext';
 import { db } from '../lib/firebase';
-import { collection, query, where, getDocs, doc, updateDoc, setDoc, getDoc } from 'firebase/firestore';
+import { collection, query, where, getDocs, doc, setDoc, getDoc } from 'firebase/firestore';
 import ReviewSubmissionModal from './ReviewSubmissionModal';
 import UserAvatar from './UserAvatar';
 import { CONFIG } from '../config';
-import { calculateChargeAmount } from '../lib/bookingUtils';
+import { calculateChargeAmount, parseLocalDate } from '../lib/bookingUtils';
 import './UserDashboardModal.css';
 
 // Map of page titles for the modal header
@@ -47,7 +47,6 @@ const DashboardBookingRow = ({ booking, onReview, onResumePayment }) => {
     const msg = `Hi Steve, I'd like to discuss my appointment.\n\nOrder ID: ${orderId}\nDate: ${booking.date} at ${booking.timeSlot}`;
     const whatsappUrl = `${CONFIG.whatsappBaseUrl}?text=${encodeURIComponent(msg)}`;
     window.location.href = whatsappUrl;
-    setMenuOpen(false);
   };
 
   const statusLabel = isAwaitingPayment ? 'Payment Pending' : (booking.status || 'Upcoming');
@@ -69,11 +68,21 @@ const DashboardBookingRow = ({ booking, onReview, onResumePayment }) => {
           </div>
         </div>
 
-        {/* Middle Row: Service Name + Order ID */}
+        {/* Middle Row: Service Name + Home Service Badge + Order ID */}
         <div className="booking-body-row">
           <h4 className="booking-service-title">
             {booking.services?.map(s => s.name).join(', ') || 'Nail Service'}
           </h4>
+          {booking.serviceType === 'home' && (
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', marginTop: '4px' }}>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '2px 8px', borderRadius: '999px', background: '#FDF4F6', border: '1px solid #EBC8D1', color: '#8C3A4B', fontSize: '0.7rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                <Home size={11} /> Home Service
+              </span>
+              {booking.homeAddress && (
+                <span style={{ fontSize: '0.76rem', color: '#6b6164' }}>{booking.homeAddress}</span>
+              )}
+            </div>
+          )}
           {(booking.orderId || booking.id) && (
             <span style={{ fontSize: '0.72rem', color: '#aaa', fontWeight: 600, letterSpacing: '0.04em', marginTop: '2px', display: 'block' }}>
               {booking.orderId || booking.id}
@@ -155,6 +164,37 @@ const UserDashboardModal = ({ isOpen, onClose }) => {
   const [isSavingPhone, setIsSavingPhone] = useState(false);
   const [phoneSaved, setPhoneSaved] = useState(false);
 
+  const fetchUserData = useCallback(async () => {
+    if (!currentUser) return;
+    try {
+      const snap = await getDoc(doc(db, 'users', currentUser.uid));
+      if (snap.exists()) setPhoneNumber(snap.data().phone || '');
+    } catch (err) { console.error(err); }
+  }, [currentUser]);
+
+  const fetchBookings = useCallback(async () => {
+    if (!currentUser) return;
+    setLoadingBookings(true);
+    try {
+      const q = query(collection(db, 'bookings'), where('clientId', '==', currentUser.uid));
+      const snapshot = await getDocs(q);
+      const items = snapshot.docs.map(d => ({ ...d.data(), docId: d.id, id: d.id }));
+
+      // Mark stale (>1hr) awaiting_payment bookings as cancelled in local view
+      // (Firestore rules restrict booking updates to admin/server)
+      const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000).toISOString();
+      items.forEach(b => {
+        if (b.status === 'awaiting_payment' && b.createdAt < oneHourAgo) {
+          b.status = 'cancelled';
+        }
+      });
+
+      items.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+      setBookings(items);
+    } catch (err) { console.error(err); }
+    finally { setLoadingBookings(false); }
+  }, [currentUser]);
+
   useEffect(() => {
     if (isOpen) {
       document.body.style.overflow = 'hidden';
@@ -165,7 +205,7 @@ const UserDashboardModal = ({ isOpen, onClose }) => {
     } else {
       document.body.style.overflow = 'auto';
     }
-  }, [isOpen, currentUser]);
+  }, [isOpen, currentUser, fetchBookings, fetchUserData]);
 
   // Load Paystack script for resume payment
   useEffect(() => {
@@ -187,21 +227,27 @@ const UserDashboardModal = ({ isOpen, onClose }) => {
     }, 200);
   });
 
-  const confirmResumedBooking = async (booking) => {
+  const confirmResumedViaServer = async (reference, booking) => {
     const id = booking.id || booking.docId;
-    await updateDoc(doc(db, 'bookings', id), {
-      status: 'confirmed',
-      paymentStatus: 'deposit_paid',
-      updatedAt: new Date().toISOString(),
-    });
-    fetch('/api/send-email', {
+    const r = await fetch('/api/confirm-booking', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-internal-secret': import.meta.env.VITE_SEND_EMAIL_SECRET || '' },
-      body: JSON.stringify({ type: 'booking_paid', booking: { ...booking, status: 'confirmed', paymentStatus: 'deposit_paid' } }),
-    }).catch(() => {});
-    setResumePhase(null);
-    setResumeBooking(null);
-    fetchBookings();
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ reference, bookingId: id }),
+    });
+    const data = await r.json();
+    if (data.confirmed) {
+      const paymentStatus = data.paymentStatus || (booking.depositOption === 'full' ? 'full_paid' : 'deposit_paid');
+      fetch('/api/send-email', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-internal-secret': import.meta.env.VITE_SEND_EMAIL_SECRET || '' },
+        body: JSON.stringify({ type: 'booking_paid', booking: { ...booking, status: 'confirmed', paymentStatus } }),
+      }).catch(() => {});
+      setResumePhase(null);
+      setResumeBooking(null);
+      fetchBookings();
+      return true;
+    }
+    return false;
   };
 
   const startResumePolling = (reference, booking) => {
@@ -215,12 +261,8 @@ const UserDashboardModal = ({ isOpen, onClose }) => {
         return;
       }
       try {
-        const r = await fetch(`/api/paystack-verify?reference=${encodeURIComponent(reference)}`);
-        const data = await r.json();
-        if (data.verified) {
-          clearInterval(resumePollingRef.current);
-          await confirmResumedBooking(booking);
-        }
+        const done = await confirmResumedViaServer(reference, booking);
+        if (done) clearInterval(resumePollingRef.current);
       } catch { /* keep polling */ }
     }, 5000);
   };
@@ -232,25 +274,22 @@ const UserDashboardModal = ({ isOpen, onClose }) => {
     setResumeError('');
     try {
       await waitForPaystack();
+      const bookingId = booking.id || booking.docId;
       const newRef = `snx-bk${Date.now()}`;
-      await updateDoc(doc(db, 'bookings', booking.id || booking.docId), {
-        paystackReference: newRef,
-        updatedAt: new Date().toISOString(),
-      });
       const popup = new window.PaystackPop();
       popup.newTransaction({
         key: import.meta.env.VITE_PAYSTACK_PUBLIC_KEY,
         email: currentUser.email,
         amount: calculateChargeAmount(booking.depositAmount || 5000) * 100,
         reference: newRef,
+        metadata: {
+          bookingId,
+          orderId: booking.orderId || '',
+        },
         onSuccess: (txn) => {
           setResumePhase('waiting');
-          fetch(`/api/paystack-verify?reference=${encodeURIComponent(txn.reference)}`)
-            .then(r => r.json())
-            .then(d => {
-              if (d.verified) confirmResumedBooking(booking);
-              else startResumePolling(txn.reference, booking);
-            })
+          confirmResumedViaServer(txn.reference, booking)
+            .then(done => { if (!done) startResumePolling(txn.reference, booking); })
             .catch(() => startResumePolling(txn.reference, booking));
         },
         onCancel: () => {
@@ -262,35 +301,6 @@ const UserDashboardModal = ({ isOpen, onClose }) => {
       setResumeError(err.message || 'Something went wrong. Please try again.');
       setResumePhase('error');
     }
-  };
-
-  const fetchUserData = async () => {
-    try {
-      const snap = await getDoc(doc(db, 'users', currentUser.uid));
-      if (snap.exists()) setPhoneNumber(snap.data().phone || '');
-    } catch (err) { console.error(err); }
-  };
-
-  const fetchBookings = async () => {
-    setLoadingBookings(true);
-    try {
-      const q = query(collection(db, 'bookings'), where('clientId', '==', currentUser.uid));
-      const snapshot = await getDocs(q);
-      const items = snapshot.docs.map(d => ({ ...d.data(), docId: d.id, id: d.id }));
-
-      const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000).toISOString();
-      const stale = items.filter(b => b.status === 'awaiting_payment' && b.createdAt < oneHourAgo);
-      if (stale.length > 0) {
-        await Promise.all(stale.map(b =>
-          updateDoc(doc(db, 'bookings', b.id), { status: 'cancelled', updatedAt: new Date().toISOString() })
-        ));
-        stale.forEach(b => { b.status = 'cancelled'; });
-      }
-
-      items.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
-      setBookings(items);
-    } catch (err) { console.error(err); }
-    finally { setLoadingBookings(false); }
   };
 
   const handleSavePhone = async () => {
@@ -321,7 +331,7 @@ const UserDashboardModal = ({ isOpen, onClose }) => {
   const groupedBookings = useMemo(() => {
     const groups = {};
     filteredBookings.forEach(b => {
-      const date = new Date(b.date);
+      const date = parseLocalDate(b.date);
       const monthName = date.toLocaleDateString('en-US', { month: 'long' });
       if (!groups[monthName]) groups[monthName] = [];
       groups[monthName].push(b);
@@ -331,12 +341,12 @@ const UserDashboardModal = ({ isOpen, onClose }) => {
 
   if (!isOpen) return null;
 
-  const NavItem = ({ id, icon: Icon, label }) => (
-    <button 
+  const renderNavItem = (id, IconComponent, label) => (
+    <button
       className={`sidebar-nav-item ${activeTab === id ? 'active' : ''}`}
       onClick={() => setActiveTab(id)}
     >
-      <Icon size={18} />
+      <IconComponent size={18} />
       <span>{label}</span>
     </button>
   );
@@ -388,8 +398,8 @@ const UserDashboardModal = ({ isOpen, onClose }) => {
               </div>
 
               <nav className="sidebar-nav">
-                <NavItem id="appointments" icon={CalendarHeart} label="Appointments" />
-                <NavItem id="settings" icon={Settings} label="Account Settings" />
+                {renderNavItem('appointments', CalendarHeart, 'Appointments')}
+                {renderNavItem('settings', Settings, 'Account Settings')}
                 <button className="sidebar-nav-item sidebar-booking-cta" onClick={() => { onClose(); openBookingDrawer(); }}>
                   <Plus size={18} />
                   <span>New Booking</span>

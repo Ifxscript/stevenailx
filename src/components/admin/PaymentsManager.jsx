@@ -31,13 +31,14 @@ function SummaryCard({ label, value, sub, icon, accent }) {
 
 function StatusBadge({ status }) {
   const colors = {
-    confirmed: { bg: '#E1E8DE', color: '#4F5E49' },
-    completed: { bg: '#E6E9F9', color: '#4D547F' },
+    success: { bg: '#E1E8DE', color: '#4F5E49', label: 'Paid' },
+    confirmed: { bg: '#E1E8DE', color: '#4F5E49', label: 'Confirmed' },
+    completed: { bg: '#E6E9F9', color: '#4D547F', label: 'Completed' },
   };
-  const c = colors[status] || { bg: T.mutBg, color: T.mut };
+  const c = colors[status] || { bg: T.mutBg, color: T.mut, label: status };
   return (
     <span style={{ ...F, fontSize: 11, fontWeight: 700, padding: '3px 10px', borderRadius: 999, background: c.bg, color: c.color, whiteSpace: 'nowrap' }}>
-      {status}
+      {c.label}
     </span>
   );
 }
@@ -47,7 +48,7 @@ export default function PaymentsManager() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [search, setSearch] = useState('');
-  const [statusFilter, setStatusFilter] = useState('all');
+  const [channelFilter, setChannelFilter] = useState('all');
   const [fromDate, setFromDate] = useState('');
   const [toDate, setToDate] = useState('');
 
@@ -78,7 +79,7 @@ export default function PaymentsManager() {
   const filtered = useMemo(() => {
     return payments
       .filter(p => {
-        if (statusFilter !== 'all' && p.status !== statusFilter) return false;
+        if (channelFilter !== 'all' && p.channel !== channelFilter) return false;
         if (search) {
           const q = search.toLowerCase();
           const hit = p.orderId?.toLowerCase().includes(q)
@@ -92,7 +93,7 @@ export default function PaymentsManager() {
         return true;
       })
       .sort((a, b) => new Date(b.paidAt) - new Date(a.paidAt));
-  }, [payments, search, statusFilter, fromDate, toDate]);
+  }, [payments, search, channelFilter, fromDate, toDate]);
 
   const filteredTotal = filtered.reduce((s, p) => s + (p.amountPaid || 0), 0);
 
@@ -169,19 +170,20 @@ export default function PaymentsManager() {
           />
           <div style={{ position: 'relative' }}>
             <select
-              value={statusFilter}
-              onChange={e => setStatusFilter(e.target.value)}
+              value={channelFilter}
+              onChange={e => setChannelFilter(e.target.value)}
               style={{ appearance: 'none', padding: '8px 32px 8px 12px', borderRadius: 8, border: `1.5px solid ${T.bdr}`, fontSize: 12, background: T.bg, color: T.text, outline: 'none', fontFamily: 'inherit', cursor: 'pointer' }}
             >
-              <option value="all">All statuses</option>
-              <option value="confirmed">Confirmed</option>
-              <option value="completed">Completed</option>
+              <option value="all">All channels</option>
+              <option value="bank_transfer">Bank Transfer</option>
+              <option value="card">Card</option>
+              <option value="ussd">USSD</option>
             </select>
             <ChevronDown size={13} style={{ position: 'absolute', right: 10, top: '50%', transform: 'translateY(-50%)', color: T.mut, pointerEvents: 'none' }} />
           </div>
-          {(search || statusFilter !== 'all' || fromDate || toDate) && (
+          {(search || channelFilter !== 'all' || fromDate || toDate) && (
             <button
-              onClick={() => { setSearch(''); setStatusFilter('all'); setFromDate(''); setToDate(''); }}
+              onClick={() => { setSearch(''); setChannelFilter('all'); setFromDate(''); setToDate(''); }}
               style={{ padding: '8px 14px', borderRadius: 8, border: `1.5px solid ${T.bdr}`, fontSize: 12, background: 'transparent', color: T.acc, cursor: 'pointer', fontFamily: 'inherit', fontWeight: 600 }}
             >
               Clear

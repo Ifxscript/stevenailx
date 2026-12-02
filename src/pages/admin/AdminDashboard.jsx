@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { Routes, Route, Link, Navigate, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { db } from '../../lib/firebase';
-import { doc, getDoc, collection, getDocs, query, onSnapshot } from 'firebase/firestore';
+import { doc, getDoc, collection, query, onSnapshot } from 'firebase/firestore';
 import { useMobile } from '../../hooks/useMobile';
 import { 
   BarChart3, Settings, Image as ImageIcon, ListOrdered, LogOut, 
@@ -96,7 +96,7 @@ function AdminDashboard() {
 
 // ── Live Overview Dashboard ──
 function DashboardOverview() {
-  const isMobile = useMobile();
+  useMobile();
   const [stats, setStats] = useState(null);
   const [bookingsStats, setBookingsStats] = useState({
     upcomingWeek: 0,

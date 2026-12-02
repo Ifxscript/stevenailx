@@ -1,5 +1,6 @@
 {
   "firestore": {
+    "database": "stevenailx",
     "rules": "firestore.rules"
   },
   "functions": [

@@ -35,6 +35,13 @@ const fmtTime = (t) => {
 
 const naira = (n) => `₦${Number(n || 0).toLocaleString()}`;
 const svcList = (svcs) => (svcs || []).map(s => s.name).join(', ') || 'N/A';
+const STUDIO_LOCATION = 'Saham Plaza, behind New Banex, Shop A20 Upstairs, Abuja';
+const locationHtml = (booking) => (
+  booking.serviceType === 'home'
+    ? `<p style="margin:0"><strong>Service Type:</strong> <span style="background:#fdf4f6;color:#8c3a4b;padding:2px 8px;border-radius:99px;font-size:0.85em;font-weight:700">Home Service</span></p>
+       <p style="margin:0"><strong>Home Address:</strong> ${booking.homeAddress || 'Not provided'}</p>`
+    : `<p style="margin:0"><strong>Location:</strong> ${STUDIO_LOCATION}</p>`
+);
 
 const wrap = (body) => `
   <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;padding:32px 24px;color:#1a1a1a;background:#fff">
@@ -76,7 +83,7 @@ export default async function handler(req, res) {
               <p style="margin:0"><strong>Services:</strong> ${svcList(booking.services)}</p>
               <p style="margin:0"><strong>Total:</strong> ${naira(booking.totalPrice)}</p>
               <p style="margin:0"><strong>Deposit due:</strong> ${naira(booking.depositAmount)}</p>
-              <p style="margin:0"><strong>Location:</strong> Saham Plaza, behind New Banex, Shop A20 Upstairs, Abuja</p>
+              ${locationHtml(booking)}
             `)}
             <p style="font-size:0.9em;color:#888">Didn't make a booking? You can safely ignore this email.</p>
           `),
@@ -93,6 +100,7 @@ export default async function handler(req, res) {
               <p style="margin:0"><strong>Email:</strong> ${booking.clientEmail}</p>
               <p style="margin:0"><strong>Phone:</strong> ${booking.clientPhone || 'Not provided'}</p>
               <p style="margin:0"><strong>Date:</strong> ${fmt(booking.date)} at ${fmtTime(booking.timeSlot)}</p>
+              ${booking.serviceType === 'home' ? locationHtml(booking) : ''}
               <p style="margin:0"><strong>Services:</strong> ${svcList(booking.services)}</p>
               <p style="margin:0"><strong>Total:</strong> ${naira(booking.totalPrice)}</p>
               <p style="margin:0"><strong>Deposit requested:</strong> ${naira(booking.depositAmount)}</p>
@@ -117,10 +125,11 @@ export default async function handler(req, res) {
             <p>Your deposit of <strong>${naira(booking.depositAmount)}</strong> has been received. Your slot is locked in!</p>
             ${card(`
               <p style="margin:0"><strong>Date:</strong> ${fmt(booking.date)} at ${fmtTime(booking.timeSlot)}</p>
+              ${booking.serviceType === 'home' ? locationHtml(booking) : ''}
               <p style="margin:0"><strong>Services:</strong> ${svcList(booking.services)}</p>
               <p style="margin:0"><strong>Total:</strong> ${naira(booking.totalPrice)}</p>
               ${booking.totalPrice > booking.depositAmount ? `<p style="margin:0"><strong>Balance due on the day:</strong> ${naira(booking.totalPrice - booking.depositAmount)}</p>` : ''}
-              <p style="margin:0"><strong>Location:</strong> Saham Plaza, behind New Banex, Shop A20 Upstairs, Abuja</p>
+              ${locationHtml(booking)}
             `)}
             <p style="font-size:0.9em;color:#888">Need to reschedule? Please let us know at least 24 hours in advance.</p>
           `),
@@ -137,6 +146,7 @@ export default async function handler(req, res) {
               <p style="margin:0"><strong>Email:</strong> ${booking.clientEmail}</p>
               <p style="margin:0"><strong>Phone:</strong> ${booking.clientPhone || 'Not provided'}</p>
               <p style="margin:0"><strong>Date:</strong> ${fmt(booking.date)} at ${fmtTime(booking.timeSlot)}</p>
+              ${booking.serviceType === 'home' ? locationHtml(booking) : ''}
               <p style="margin:0"><strong>Services:</strong> ${svcList(booking.services)}</p>
               <p style="margin:0"><strong>Total:</strong> ${naira(booking.totalPrice)}</p>
               <p style="margin:0"><strong>Deposit paid:</strong> ${naira(booking.depositAmount)}</p>

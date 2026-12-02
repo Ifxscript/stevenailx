@@ -1,7 +1,7 @@
 import { useBooking } from '../../context/BookingContext';
 import { useAuth } from '../../context/AuthContext';
 import { formatWhatsAppForSteve, formatDisplayDate, formatDisplayTime } from '../../lib/bookingUtils';
-import { CheckCircle2, MessageCircle, CalendarCheck } from 'lucide-react';
+import { CheckCircle2, MessageCircle, CalendarCheck, Home } from 'lucide-react';
 
 function BookingConfirmation() {
   const { bookingData, closeBookingDrawer } = useBooking();
@@ -44,6 +44,17 @@ function BookingConfirmation() {
           <CalendarCheck size={18} />
           <span>{formatDisplayDate(booking.date)} at {formatDisplayTime(booking.timeSlot)}</span>
         </div>
+        {booking.serviceType === 'home' && (
+          <div className="conf-row" style={{ alignItems: 'flex-start', marginTop: 8 }}>
+            <Home size={18} style={{ flexShrink: 0, marginTop: 2 }} />
+            <div>
+              <span className="home-service-badge" style={{ marginBottom: 4 }}>Home Service</span>
+              {booking.homeAddress && (
+                <div style={{ fontSize: '0.85rem', color: '#555', marginTop: 3 }}>{booking.homeAddress}</div>
+              )}
+            </div>
+          </div>
+        )}
         <div className="conf-services">
           {booking.services.map((s, i) => (
             <span key={i} className="conf-service-tag">{s.name}</span>

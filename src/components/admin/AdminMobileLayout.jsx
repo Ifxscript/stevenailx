@@ -8,8 +8,6 @@ import './AdminMobileLayout.css';
  * Handles desktop sidebars and mobile tile-to-drawer navigation.
  */
 const AdminMobileLayout = ({
-  title,
-  description,
   sections = [],
   onSave,
   onDiscard,

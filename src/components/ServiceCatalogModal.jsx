@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, ArrowRight } from 'lucide-react';
+import { X, Home, MapPin } from 'lucide-react';
 import { useBooking } from '../context/BookingContext';
 import './ServiceCatalogModal.css';
 
@@ -23,10 +23,14 @@ const formatRange = (from, to) => {
 function ServiceCatalogModal({ isOpen, onClose, catalog }) {
   const { openBookingWithService, bookingData } = useBooking();
   const [activeCategory, setActiveCategory] = useState(null);
+  const [serviceType, setServiceType] = useState('studio'); // 'studio' | 'home'
   const scrollContainerRef = useRef(null);
   const navRef = useRef(null);
   const categoryRefs = useRef({});
   const isManualScrolling = useRef(false);
+
+  const isHomeService = serviceType === 'home';
+  const priceMultiplier = isHomeService ? 2 : 1;
 
   // Reset category on open and set initial active category
   useEffect(() => {
@@ -98,16 +102,18 @@ function ServiceCatalogModal({ isOpen, onClose, catalog }) {
     // Close this modal first
     onClose();
     
-    // Prepare service object
+    // Prepare service object (basePrice is studio price; BookingContext applies 2× for home)
+    const basePrice = parseFloat(item.price) || parseFloat(item.price_from) || 0;
     const service = {
       name: item.name,
-      price: parseFloat(item.price) || parseFloat(item.price_from) || 0,
+      basePrice,
+      price: basePrice,
       duration: 30,
       category: section?.title || ''
     };
     
-    // Start booking flow with this service
-    openBookingWithService(service);
+    // Start booking flow with this service in the selected mode (studio or home)
+    openBookingWithService(service, serviceType);
   };
 
   const isItemSelected = (name) => {
@@ -140,6 +146,30 @@ function ServiceCatalogModal({ isOpen, onClose, catalog }) {
             <div className="header-top">
               <h3>{catalog.title}</h3>
               <button className="close-btn" onClick={onClose}><X size={24} /></button>
+            </div>
+
+            <div className="catalog-service-type-toggle" role="tablist" aria-label="Service location">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={!isHomeService}
+                className={`catalog-service-type-btn ${!isHomeService ? 'active' : ''}`}
+                onClick={() => setServiceType('studio')}
+              >
+                <MapPin size={14} />
+                <span>In-Studio</span>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={isHomeService}
+                className={`catalog-service-type-btn ${isHomeService ? 'active' : ''}`}
+                onClick={() => setServiceType('home')}
+              >
+                <Home size={14} />
+                <span>Home Service</span>
+                <span className="catalog-service-type-mult">2×</span>
+              </button>
             </div>
             
             <nav className="category-nav" ref={navRef}>
@@ -187,7 +217,12 @@ function ServiceCatalogModal({ isOpen, onClose, catalog }) {
                           <div className="item-action">
                             <span className="item-price">
                               {item.price_note ? item.price_note : 
-                               (item.price ? formatPrice(item.price) : formatRange(item.price_from, item.price_to))}
+                               (item.price
+                                 ? formatPrice(Number(item.price) * priceMultiplier)
+                                 : formatRange(
+                                     item.price_from ? Number(item.price_from) * priceMultiplier : undefined,
+                                     item.price_to ? Number(item.price_to) * priceMultiplier : undefined
+                                   ))}
                             </span>
                             <button 
                               className={`btn-book-action ${isItemSelected(item.name) ? 'selected' : ''}`} 

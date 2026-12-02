@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { db } from '../../lib/firebase';
-import { doc, getDoc, updateDoc } from 'firebase/firestore';
+import { doc, getDoc } from 'firebase/firestore';
 import { uploadToImgBB } from '../../lib/imgbb';
 import { useMobile } from '../../hooks/useMobile';
 import {
@@ -70,7 +70,7 @@ function DeleteConfirm({ title, message, onConfirm, closePopup }) {
 }
 
 // ── Section Components ──
-function HeroSection({ isMobile, data, updateField, updateSlide, uploadingSlide, handleSlideImageUpload, openPopup, closePopup, onAddSlide, onDeleteSlide, setDraftSlide, isUploadingDraft }) {
+function HeroSection({ isMobile, data, updateField, updateSlide, uploadingSlide, handleSlideImageUpload, openPopup, closePopup, onAddSlide, onDeleteSlide }) {
   return (
     <div className="hub-form-grid">
       {isMobile ? (
@@ -193,10 +193,7 @@ function ContentManager() {
   const isMobile = useMobile();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
   const [uploadingSlide, setUploadingSlide] = useState(null);
-  const [isUploadingDraft, setIsUploadingDraft] = useState(false);
-  const [draftSlide, setDraftSlide] = useState({ heading: "", subheading: "", src: "" });
   const [popup, setPopup] = useState({ isOpen: false, content: null });
 
   useEffect(() => { fetchContent(); }, []);
@@ -227,18 +224,6 @@ function ContentManager() {
     }));
   };
 
-  const handleSave = async () => {
-    setSaving(true);
-    try {
-      await updateDoc(doc(db, 'site_content', 'landing_page'), data);
-      alert("✅ Site content updated successfully!");
-    } catch {
-      alert("Failed to save.");
-    } finally {
-      setSaving(false);
-    }
-  };
-
   const updateSlide = (index, field, value) => {
     setData(prev => {
       const slides = [...(prev.hero?.slides || [])];
@@ -258,20 +243,6 @@ function ContentManager() {
       alert("Image upload failed.");
     } finally {
       setUploadingSlide(null);
-    }
-  };
-
-  const handleDraftImageUpload = async (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
-    setIsUploadingDraft(true);
-    try {
-      const url = await uploadToImgBB(file);
-      setDraftSlide(prev => ({ ...prev, src: url }));
-    } catch {
-      alert("Upload failed.");
-    } finally {
-      setIsUploadingDraft(false);
     }
   };
 
@@ -352,14 +323,12 @@ function ContentManager() {
           updateSlide={updateSlide} 
           uploadingSlide={uploadingSlide} 
           handleSlideImageUpload={handleSlideImageUpload}
-          setDraftSlide={setDraftSlide}
-          isUploadingDraft={isUploadingDraft}
           openPopup={openPopup}
           closePopup={closePopup}
           onAddSlide={(props) => {
             openPopup(<SlideForm {...props} isMobile={isMobile} initialItems={[]} isEditing={false} onConfirm={(items) => confirmAddSlide(items, closePopup)} />);
           }}
-          onDeleteSlide={(slide, props) => {
+          onDeleteSlide={(slide) => {
             openPopup(<DeleteConfirm title="Delete Slide?" message={`Remove the slide "${slide.heading}" permanently?`} onConfirm={() => deleteSlide(slide.id)} closePopup={closePopup} />);
           }}
         />

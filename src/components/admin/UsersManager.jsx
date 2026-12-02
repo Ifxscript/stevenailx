@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { db } from '../../lib/firebase';
-import { collection, getDocs, query, onSnapshot } from 'firebase/firestore';
+import { collection, query, onSnapshot } from 'firebase/firestore';
 import { 
   Loader2, Search, Calendar, ChevronRight, X, User, Phone, Mail, Clock, CalendarCheck, Filter
 } from 'lucide-react';

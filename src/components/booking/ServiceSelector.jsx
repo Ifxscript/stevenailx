@@ -3,15 +3,18 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { db } from '../../lib/firebase';
 import { collection, getDocs } from 'firebase/firestore';
 import { useBooking } from '../../context/BookingContext';
-import { Plus, Check, ChevronDown, ChevronRight, ArrowLeft, X, Users } from 'lucide-react';
+import { Plus, Check, ChevronDown, ChevronRight, ArrowLeft, X, Users, Home, MapPin } from 'lucide-react';
 
 function ServiceSelector() {
   const {
-    bookingData, addService, removeService,
+    bookingData, setServiceType, addService, removeService,
     addGuest, removeGuest, updateGuest,
     addGuestService, removeGuestService,
     nextStep, getTotalPrice
   } = useBooking();
+
+  const isHomeService = bookingData.serviceType === 'home';
+  const priceMultiplier = isHomeService ? 2 : 1;
 
   const [catalog, setCatalog] = useState({});
   const [loading, setLoading] = useState(true);
@@ -73,7 +76,8 @@ function ServiceSelector() {
       const found = bookingData.services.find(s => s.name === item.name);
       if (found) removeService(found.id);
     } else {
-      addService({ name: item.name, price: parseFloat(item.price) || parseFloat(item.price_from) || 0, duration: 30, category: section?.title || '' });
+      const basePrice = parseFloat(item.price) || parseFloat(item.price_from) || 0;
+      addService({ name: item.name, basePrice, price: basePrice, duration: 30, category: section?.title || '' });
     }
   };
 
@@ -83,7 +87,8 @@ function ServiceSelector() {
       const found = guest?.services.find(s => s.name === item.name);
       if (found) removeGuestService(guestId, found.id);
     } else {
-      addGuestService(guestId, { name: item.name, price: parseFloat(item.price) || parseFloat(item.price_from) || 0, duration: 30, category: section?.title || '' });
+      const basePrice = parseFloat(item.price) || parseFloat(item.price_from) || 0;
+      addGuestService(guestId, { name: item.name, basePrice, price: basePrice, duration: 30, category: section?.title || '' });
     }
   };
 
@@ -116,7 +121,8 @@ function ServiceSelector() {
               <div key={secIdx} className="booking-section">
                 {section.title && <h5 className="booking-section-title">{section.title}</h5>}
                 {section.items?.map((item) => {
-                  const price = item.price || item.price_from || '0';
+                  const basePrice = parseFloat(item.price) || parseFloat(item.price_from) || 0;
+                  const displayPrice = basePrice * priceMultiplier;
                   const selected = isItemSelected(item.name);
                   return (
                     <button
@@ -127,7 +133,7 @@ function ServiceSelector() {
                     >
                       <div className="service-item-info">
                         <span className="service-item-name">{item.name}</span>
-                        <span className="service-item-price">₦{Number(price).toLocaleString()}</span>
+                        <span className="service-item-price">₦{Number(displayPrice).toLocaleString()}</span>
                       </div>
                       <div className="service-item-meta">
                         <span className="service-item-duration">~30 min</span>
@@ -225,6 +231,36 @@ function ServiceSelector() {
         <h3>Select your services</h3>
         <p>Choose one or more services for your appointment</p>
       </div>
+
+      {/* Studio vs Home Service toggle */}
+      <div className="service-type-toggle" role="tablist" aria-label="Service location">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={!isHomeService}
+          className={`service-type-btn ${!isHomeService ? 'active' : ''}`}
+          onClick={() => setServiceType('studio')}
+        >
+          <MapPin size={15} />
+          <span>In-Studio</span>
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={isHomeService}
+          className={`service-type-btn ${isHomeService ? 'active' : ''}`}
+          onClick={() => setServiceType('home')}
+        >
+          <Home size={15} />
+          <span>Home Service</span>
+          <span className="service-type-mult">2×</span>
+        </button>
+      </div>
+      {isHomeService && (
+        <p className="home-service-hint">
+          We come to your location in Abuja — all Nail Studio &amp; Beauty Salon services at 2× the studio rate.
+        </p>
+      )}
 
       <div className="services-scroll">
         {renderCatalogItems(handleToggleService, isSelected)}

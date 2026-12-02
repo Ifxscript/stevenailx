@@ -2,14 +2,14 @@ import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { db } from '../../lib/firebase';
 import {
   collection, query, orderBy, doc, updateDoc, deleteDoc,
-  setDoc, onSnapshot, addDoc, getDocs
+  setDoc, onSnapshot
 } from 'firebase/firestore';
 import { formatDisplayDate, formatDisplayTime } from '../../lib/bookingUtils';
 import {
   ArrowLeft, Search, Filter, Star, Trash2, CheckCircle2,
   XCircle, MessageCircle, Calendar, Clock, ChevronRight,
   AlertCircle, Loader2, User, Mail, Phone, CalendarCheck,
-  ShieldCheck, Plus, X
+  ShieldCheck, Plus, X, Home
 } from 'lucide-react';
 
 /* ── Design tokens (same as StudioAdminMobile) ─────────── */
@@ -140,7 +140,7 @@ function statusStyle(status, date) {
   return                             { bg: '#f9f0d9', cl: '#7a693f', label: 'Pending'   };
 }
 
-function BookingCard({ b, onUpdateStatus, onViewDetail }) {
+function BookingCard({ b, onUpdateStatus }) {
   const ss = statusStyle(b.status, b.date);
   const initials = (b.clientName || 'C').charAt(0).toUpperCase();
 
@@ -159,11 +159,22 @@ function BookingCard({ b, onUpdateStatus, onViewDetail }) {
       </div>
 
       {/* Services */}
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 12 }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: b.serviceType === 'home' && b.homeAddress ? 8 : 12 }}>
+        {b.serviceType === 'home' && (
+          <span style={f({ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '3px 9px', borderRadius: 999, background: '#fdf4f6', border: '1px solid #ebc8d1', color: '#8c3a4b', fontSize: 11, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '.04em' })}>
+            <Home size={11} /> Home Service
+          </span>
+        )}
         {b.services?.map((s, i) => (
           <span key={i} style={f({ padding: '3px 9px', borderRadius: 7, background: T.mutBg, color: T.sub, fontSize: 12, fontWeight: 600 })}>{s.name}</span>
         ))}
       </div>
+      {b.serviceType === 'home' && b.homeAddress && (
+        <div style={f({ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 12, fontSize: 12, color: T.sub, fontWeight: 600 })}>
+          <Home size={13} color="#8c3a4b" style={{ flexShrink: 0 }} />
+          <span>{b.homeAddress}</span>
+        </div>
+      )}
 
       {/* Price + actions */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
@@ -197,7 +208,7 @@ function BookingCard({ b, onUpdateStatus, onViewDetail }) {
   );
 }
 
-function BookingsSect({ nav }) {
+function BookingsSect() {
   const [bookings, setBookings] = useState([]);
   const [loading, setLoading]   = useState(true);
   const [tab, setTab]           = useState('requests');

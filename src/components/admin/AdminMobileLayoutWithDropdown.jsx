@@ -38,6 +38,7 @@ const NavItemLabel = ({ item, isEditing, onStartEdit, onStopEdit }) => {
     if (item.isNew && !isEditing) {
       onStartEdit(item.id);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [item.isNew]);
 
   React.useEffect(() => {

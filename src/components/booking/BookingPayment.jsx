@@ -70,7 +70,8 @@ function BookingPayment() {
     });
     const data = await r.json();
     if (data.confirmed) {
-      const confirmed = { ...booking, status: 'confirmed', paymentStatus: 'deposit_paid' };
+      const paymentStatus = data.paymentStatus || (booking.depositOption === 'full' ? 'full_paid' : 'deposit_paid');
+      const confirmed = { ...booking, status: 'confirmed', paymentStatus };
       fetch('/api/send-email', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'x-internal-secret': import.meta.env.VITE_SEND_EMAIL_SECRET || '' },
@@ -144,6 +145,8 @@ function BookingPayment() {
           })),
         date: bookingData.date,
         timeSlot: bookingData.timeSlot,
+        serviceType: bookingData.serviceType || 'studio',
+        homeAddress: bookingData.serviceType === 'home' ? String(bookingData.homeAddress || '').trim() : '',
         totalPrice,
         totalDuration: getTotalDuration(),
         depositAmount: selectedAmount,
@@ -172,6 +175,10 @@ function BookingPayment() {
         email: currentUser.email,
         amount: chargeAmount * 100,
         reference,
+        metadata: {
+          bookingId: booking.id,
+          orderId: booking.orderId,
+        },
         onSuccess: (txn) => {
           setPhase('waiting');
           confirmViaServer(txn.reference, booking)
@@ -218,7 +225,7 @@ function BookingPayment() {
         </p>
         <div className="waiting-amount-card">
           <span>Amount due</span>
-          <strong>₦{selectedAmount.toLocaleString()}</strong>
+          <strong>₦{chargeAmount.toLocaleString()}</strong>
         </div>
         <p className="waiting-note">
           You can safely close the Paystack window — we'll detect your payment automatically.
@@ -343,7 +350,7 @@ function BookingPayment() {
           {phase === 'initiating' ? (
             <><Loader2 className="animate-spin" size={18} /> Opening payment…</>
           ) : depositOption ? (
-            `Pay ₦${selectedAmount.toLocaleString()}`
+            `Pay ₦${chargeAmount.toLocaleString()}`
           ) : (
             'Choose a deposit option'
           )}

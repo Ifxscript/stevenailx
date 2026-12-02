@@ -281,3 +281,50 @@
     padding-right: 5vw;
   }
 }
+
+/* ── Studio vs Home Service Toggle in Catalog Modal ── */
+.catalog-service-type-toggle {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 4px;
+  background: #F5F0EE;
+  border-radius: 12px;
+  margin: 10px 0 6px;
+}
+
+.catalog-service-type-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 10px;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: #6B6164;
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.catalog-service-type-btn.active {
+  background: #4a1a26;
+  color: #ffffff;
+  box-shadow: 0 2px 6px rgba(74, 26, 38, 0.18);
+}
+
+.catalog-service-type-mult {
+  font-size: 0.7rem;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(74, 26, 38, 0.12);
+  color: #4a1a26;
+}
+
+.catalog-service-type-btn.active .catalog-service-type-mult {
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}

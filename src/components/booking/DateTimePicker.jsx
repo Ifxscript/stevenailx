@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useBooking } from '../../context/BookingContext';
-import { getAvailability, getAvailableSlots, isWorkingDay, isDateBlocked, formatDisplayTime } from '../../lib/bookingUtils';
+import { getAvailability, getAvailableSlots, isWorkingDay, isDateBlocked, formatDisplayDate, formatDisplayTime } from '../../lib/bookingUtils';
 import { ChevronLeft, ChevronRight, Clock, Loader2 } from 'lucide-react';
 
 function DateTimePicker() {
@@ -12,6 +12,8 @@ function DateTimePicker() {
   const [selectedTime, setSelectedTime] = useState(bookingData.timeSlot || null);
   const [loadingSlots, setLoadingSlots] = useState(false);
 
+  const totalDur = getTotalDuration();
+
   useEffect(() => {
     getAvailability().then(setAvailability);
   }, []);
@@ -22,22 +24,23 @@ function DateTimePicker() {
       setSelectedTime(null);
       getAvailableSlots(selectedDate, availability.workingHours)
         .then(slots => {
-          const totalDur = getTotalDuration();
           const now = new Date();
           const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
           const isToday = selectedDate === todayStr;
           const cutoffMinutes = now.getHours() * 60 + now.getMinutes() + 180; // 3 hours ahead
+          const slotSet = new Set(slots);
+          const needed = Math.max(1, Math.ceil(totalDur / 60));
 
-          const filtered = slots.filter((slot, idx) => {
+          const filtered = slots.filter((slot) => {
+            const [h, m] = slot.split(':').map(Number);
+            const startMins = h * 60 + m;
             // Block slots within 3 hours of now when booking for today
-            if (isToday) {
-              const [h, m] = slot.split(':').map(Number);
-              if (h * 60 + m < cutoffMinutes) return false;
-            }
-            // Ensure enough consecutive slots for service duration
-            const needed = Math.ceil(totalDur / 30);
+            if (isToday && startMins < cutoffMinutes) return false;
+            // Ensure enough consecutive 1-hour slots for service duration
             for (let i = 0; i < needed; i++) {
-              if (!slots[idx + i]) return false;
+              const reqMins = startMins + i * 60;
+              const reqSlot = `${String(Math.floor(reqMins / 60)).padStart(2, '0')}:${String(reqMins % 60).padStart(2, '0')}`;
+              if (!slotSet.has(reqSlot)) return false;
             }
             return true;
           });
@@ -45,7 +48,7 @@ function DateTimePicker() {
         })
         .finally(() => setLoadingSlots(false));
     }
-  }, [selectedDate, availability]);
+  }, [selectedDate, availability, totalDur]);
 
   const handleDateSelect = (dateStr) => {
     setSelectedDate(dateStr);
@@ -163,7 +166,7 @@ function DateTimePicker() {
         <div className="step-footer-info">
           {selectedDate && selectedTime && (
             <span className="selected-datetime">
-              {new Date(selectedDate).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })} at {formatDisplayTime(selectedTime)}
+              {formatDisplayDate(selectedDate)} at {formatDisplayTime(selectedTime)}
             </span>
           )}
         </div>

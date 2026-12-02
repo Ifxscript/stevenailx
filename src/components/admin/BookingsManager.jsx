@@ -6,7 +6,7 @@ import { formatDisplayDate, formatDisplayTime } from '../../lib/bookingUtils';
 import { 
   Loader2, Calendar, Phone, CheckCircle2, XCircle, 
   Clock, RefreshCcw, MessageCircle, LayoutList, 
-  CalendarCheck, Users, Smartphone, Coins, ChevronRight, X
+  CalendarCheck, Users, Smartphone, Coins, ChevronRight, X, Home
 } from 'lucide-react';
 import AdminMobileLayout from './AdminMobileLayout';
 import HubActionPill from './HubActionPill';
@@ -117,11 +117,22 @@ function BookingList({ list, activeSectionId, onUpdateStatus, openPopup, closePo
 
             <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) auto', gap: '24px', alignItems: 'end' }}>
               <div>
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginBottom: '16px' }}>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginBottom: '12px' }}>
+                  {b.serviceType === 'home' && (
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', padding: '4px 10px', borderRadius: '999px', backgroundColor: '#FDF4F6', border: '1px solid #EBC8D1', color: '#8C3A4B', fontSize: '0.75rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                      <Home size={12} /> Home Service
+                    </span>
+                  )}
                   {b.services?.map((s, i) => (
                     <span key={i} style={{ padding: '4px 10px', borderRadius: '8px', backgroundColor: '#F9F7F2', color: '#4a1a26', fontSize: '0.8rem', fontWeight: 600 }}>{s.name}</span>
                   ))}
                 </div>
+                {b.serviceType === 'home' && b.homeAddress && (
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '12px', fontSize: '0.84rem', color: '#4a1a26', fontWeight: 600 }}>
+                    <Home size={14} color="#8C3A4B" />
+                    <span>{b.homeAddress}</span>
+                  </div>
+                )}
                 <div style={{ display: 'flex', alignItems: 'center', gap: '16px', color: '#8E8484', fontSize: '0.9rem' }}>
                   <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}><Calendar size={14} /> {formatDisplayDate(b.date)}</span>
                   <span style={{ display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 800, color: '#4a1a26' }}><Coins size={14} /> ₦{Number(b.totalPrice).toLocaleString()}</span>

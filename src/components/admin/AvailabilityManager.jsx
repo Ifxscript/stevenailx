@@ -33,7 +33,7 @@ function AvailabilityManager() {
     try {
       await updateDoc(doc(db, 'site_content', 'landing_page'), { availability });
       alert('✅ Availability updated!');
-    } catch (err) {
+    } catch {
       alert('Failed to save.');
     } finally {
       setSaving(false);

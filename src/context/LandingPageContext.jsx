@@ -17,14 +17,14 @@ const readCache = () => {
   try {
     const raw = localStorage.getItem(CACHE_KEY);
     return raw ? JSON.parse(raw) : null;
-  } catch (e) { return null; }
+  } catch { return null; }
 };
 
 const writeCache = (patch) => {
   try {
     const existing = readCache() || {};
     localStorage.setItem(CACHE_KEY, JSON.stringify({ ...existing, ...patch }));
-  } catch (e) {}
+  } catch { /* ignore storage quota errors */ }
 };
 
 export const LandingPageProvider = ({ children }) => {
@@ -82,11 +82,10 @@ export const LandingPageProvider = ({ children }) => {
     migrate();
   }, [allReviews.length, data.reviews?.items]);
 
-  const servicesCatalog = data?.servicesCatalog || {};
-  
   // Dynamically count total services in the real-time catalog
   const totalServicesCount = React.useMemo(() => {
-    return Object.values(servicesCatalog).reduce((acc, category) => {
+    const catalog = data?.servicesCatalog || {};
+    return Object.values(catalog).reduce((acc, category) => {
       // Each category has a 'services' array
       const services = category.services || [];
       const categoryCount = services.reduce((sAcc, service) => {
@@ -100,7 +99,7 @@ export const LandingPageProvider = ({ children }) => {
       }, 0);
       return acc + categoryCount;
     }, 0);
-  }, [servicesCatalog]);
+  }, [data?.servicesCatalog]);
 
   const value = {
     ...data,
@@ -196,6 +195,7 @@ export const LandingPageProvider = ({ children }) => {
   );
 };
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const useLandingPage = () => {
   const context = useContext(LandingPageContext);
   if (!context) {

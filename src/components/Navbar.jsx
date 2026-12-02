@@ -105,10 +105,12 @@ function Navbar({ onOpenPortfolio }) {
     }
   };
 
+  const isOverHero = location.pathname === '/' && !scrolled && !isMenuOpen;
+
   return (
     <>
       <motion.nav 
-        className={`navbar ${scrolled ? 'scrolled' : ''} ${isMenuOpen ? 'menu-open' : ''} ${isNavHidden ? 'nav-hidden' : ''}`} 
+        className={`navbar ${scrolled ? 'scrolled' : ''} ${isOverHero ? 'over-hero' : ''} ${isMenuOpen ? 'menu-open' : ''} ${isNavHidden ? 'nav-hidden' : ''}`} 
         id="navbar"
         initial={{ y: -50, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
@@ -147,7 +149,7 @@ function Navbar({ onOpenPortfolio }) {
             <a 
               className="navbar-link" 
               href="/blog"
-              onClick={(e) => { setIsMenuOpen(false); }}
+              onClick={() => { setIsMenuOpen(false); }}
             >
               Blog
             </a>
@@ -159,7 +161,7 @@ function Navbar({ onOpenPortfolio }) {
                 href="/blog-editor"
                 target="_blank"
                 rel="noopener noreferrer"
-                onClick={(e) => { setIsMenuOpen(false); }}
+                onClick={() => { setIsMenuOpen(false); }}
               >
                 Blog Editor
               </a>
@@ -191,7 +193,7 @@ function Navbar({ onOpenPortfolio }) {
           onClick={toggleMenu}
           aria-label={isMenuOpen ? "Close menu" : "Open menu"}
         >
-          <Menu size={28} />
+          <Menu size={22} />
         </button>
       </motion.nav>
 

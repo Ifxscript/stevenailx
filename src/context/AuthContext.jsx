@@ -99,9 +99,9 @@ export const AuthProvider = ({ children }) => {
             userData.createdAt = new Date().toISOString();
             await setDoc(userRef, userData);
           } else {
-            // Read role from existing doc
+            // Read role from existing doc, preserving marketer status from security roster
             const existingData = snap.data();
-            setUserRole(existingData.role || null);
+            setUserRole(existingData.role || (isMarketerUser ? 'marketer' : null));
             // Update last login
             await setDoc(userRef, { 
               lastLogin: userData.lastLogin,
@@ -120,7 +120,7 @@ export const AuthProvider = ({ children }) => {
     });
 
     return unsubscribe;
-  }, [adminEmails]); // Only re-run auth listener tag when roster is fetched or updated
+  }, [adminEmails, marketerEmails]); // Re-evaluate auth roles when roster is fetched or updated
 
   // Admin/Marketer login — Google popup with role check
   const loginWithGoogle = async () => {
@@ -196,6 +196,7 @@ export const AuthProvider = ({ children }) => {
   );
 };
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const useAuth = () => {
   const context = useContext(AuthContext);
   if (!context) {
