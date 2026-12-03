@@ -49,22 +49,28 @@
 .booking-back-btn {
   background: none;
   border: none;
+  min-width: 44px;
+  min-height: 44px;
   padding: 4px;
   cursor: pointer;
   color: #221F20;
   display: flex;
   align-items: center;
+  justify-content: center;
   transition: opacity 0.2s;
 }
 
 .booking-close-btn {
   background: none;
   border: none;
+  min-width: 44px;
+  min-height: 44px;
   padding: 4px;
   cursor: pointer;
-  color: #9A9395;
+  color: #6E6568;
   display: flex;
   align-items: center;
+  justify-content: center;
   transition: opacity 0.2s;
 }
 
@@ -109,11 +115,11 @@
 }
 
 .progress-step {
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: #C3BDBE;
+  color: #6E6568;
   transition: color 0.3s;
 }
 
@@ -1436,50 +1442,58 @@
   color: #888;
 }
 
-/* ── Studio vs Home Service Toggle ── */
+/* ── Studio vs Home Service Toggle (iOS Segmented Control style) ── */
 .service-type-toggle {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 6px;
-  padding: 5px;
-  background: #F5F0EE;
-  border-radius: 14px;
-  margin-bottom: 12px;
+  gap: 4px;
+  padding: 4px;
+  background: #F3ECEA;
+  border-radius: 12px;
+  margin-bottom: 14px;
 }
 
 .service-type-btn {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
-  padding: 10px 12px;
+  gap: 5px;
+  height: 36px;
+  padding: 0 8px;
   border: none;
-  border-radius: 10px;
+  border-radius: 9px;
   background: transparent;
-  color: #6B6164;
-  font-size: 0.88rem;
-  font-weight: 700;
+  color: #6E6568;
+  font-size: 0.82rem;
+  font-weight: 600;
+  white-space: nowrap;
   cursor: pointer;
   transition: all 0.2s ease;
 }
 
+.service-type-btn svg {
+  flex-shrink: 0;
+}
+
 .service-type-btn.active {
-  background: #4a1a26;
-  color: #ffffff;
-  box-shadow: 0 2px 8px rgba(74, 26, 38, 0.2);
+  background: #ffffff;
+  color: #8B3A4A;
+  font-weight: 700;
+  box-shadow: 0 1px 4px rgba(61, 43, 43, 0.1), 0 0 0 0.5px rgba(139, 58, 74, 0.08);
 }
 
 .service-type-mult {
-  font-size: 0.72rem;
-  font-weight: 800;
-  padding: 2px 6px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 1px 6px;
   border-radius: 999px;
-  background: rgba(74, 26, 38, 0.12);
-  color: #4a1a26;
+  background: rgba(139, 58, 74, 0.1);
+  color: #8B3A4A;
+  flex-shrink: 0;
 }
 
 .service-type-btn.active .service-type-mult {
-  background: rgba(255, 255, 255, 0.22);
+  background: #8B3A4A;
   color: #ffffff;
 }
 

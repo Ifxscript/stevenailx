@@ -286,10 +286,10 @@
 .catalog-service-type-toggle {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 6px;
+  gap: 4px;
   padding: 4px;
-  background: #F5F0EE;
-  border-radius: 12px;
+  background: #F3ECEA;
+  border-radius: 11px;
   margin: 10px 0 6px;
 }
 
@@ -297,34 +297,42 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  padding: 8px 10px;
+  gap: 5px;
+  height: 34px;
+  padding: 0 8px;
   border: none;
-  border-radius: 9px;
+  border-radius: 8px;
   background: transparent;
-  color: #6B6164;
-  font-size: 0.84rem;
-  font-weight: 700;
+  color: #6E6568;
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
   cursor: pointer;
   transition: all 0.2s ease;
 }
 
+.catalog-service-type-btn svg {
+  flex-shrink: 0;
+}
+
 .catalog-service-type-btn.active {
-  background: #4a1a26;
-  color: #ffffff;
-  box-shadow: 0 2px 6px rgba(74, 26, 38, 0.18);
+  background: #ffffff;
+  color: #8B3A4A;
+  font-weight: 700;
+  box-shadow: 0 1px 4px rgba(61, 43, 43, 0.1), 0 0 0 0.5px rgba(139, 58, 74, 0.08);
 }
 
 .catalog-service-type-mult {
-  font-size: 0.7rem;
-  font-weight: 800;
+  font-size: 0.68rem;
+  font-weight: 700;
   padding: 1px 6px;
   border-radius: 999px;
-  background: rgba(74, 26, 38, 0.12);
-  color: #4a1a26;
+  background: rgba(139, 58, 74, 0.1);
+  color: #8B3A4A;
+  flex-shrink: 0;
 }
 
 .catalog-service-type-btn.active .catalog-service-type-mult {
-  background: rgba(255, 255, 255, 0.22);
+  background: #8B3A4A;
   color: #ffffff;
 }

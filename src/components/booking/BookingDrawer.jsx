@@ -42,7 +42,7 @@ function BookingDrawer() {
           <div className="booking-header">
             <div className="booking-header-left">
               {currentStep > 0 && currentStep < 5 && (
-                <button className="booking-back-btn" onClick={prevStep}>
+                <button className="booking-back-btn" onClick={prevStep} aria-label="Go back">
                   <ChevronLeft size={20} strokeWidth={2.4} />
                 </button>
               )}
@@ -50,7 +50,7 @@ function BookingDrawer() {
                 {currentStep < 5 ? 'Book Appointment' : 'Confirmed!'}
               </h2>
             </div>
-            <button className="booking-close-btn" onClick={closeBookingDrawer}>
+            <button className="booking-close-btn" onClick={closeBookingDrawer} aria-label="Close booking drawer">
               <X size={22} strokeWidth={2.2} />
             </button>
           </div>

@@ -107,6 +107,14 @@ function Navbar({ onOpenPortfolio }) {
 
   const isOverHero = location.pathname === '/' && !scrolled && !isMenuOpen;
 
+  // Keep iOS Safari status bar color synced with hero (dark) vs scrolled content (white)
+  useEffect(() => {
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) {
+      meta.setAttribute('content', isOverHero ? '#120b0d' : '#ffffff');
+    }
+  }, [isOverHero]);
+
   return (
     <>
       <motion.nav 

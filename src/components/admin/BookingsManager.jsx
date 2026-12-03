@@ -81,12 +81,12 @@ function BookingList({ list, activeSectionId, onUpdateStatus, openPopup, closePo
                 </div>
                 <div>
                   <h4 style={{ fontSize: '1rem', fontWeight: 800, color: '#4a1a26', marginBottom: '2px' }}>{b.clientName}</h4>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '12px', fontSize: '0.85rem', color: '#8E8484' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '12px', fontSize: '0.85rem', color: '#6E6568' }}>
                     <a href={`tel:${b.clientPhone}`} style={{ display: 'flex', alignItems: 'center', gap: '4px', textDecoration: 'none', color: 'inherit' }}><Smartphone size={12} /> {b.clientPhone}</a>
                     <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}><Clock size={12} /> {formatDisplayTime(b.timeSlot)}</span>
                   </div>
                   {(b.orderId || b.id) && (
-                    <span style={{ fontSize: '0.72rem', color: '#bbb', fontWeight: 700, letterSpacing: '0.05em', marginTop: '2px', display: 'block' }}>
+                    <span style={{ fontSize: '0.75rem', color: '#6E6568', fontWeight: 700, letterSpacing: '0.05em', marginTop: '2px', display: 'block' }}>
                       {b.orderId || b.id}
                     </span>
                   )}

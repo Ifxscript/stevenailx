@@ -63,9 +63,9 @@ const MobileStickyBar = () => {
               <div className="sticky-bar-right">
                 <button 
                   className="sticky-book-btn"
-                  onClick={openBookingDrawer}
+                  onClick={() => openBookingDrawer()}
                 >
-                  Book now
+                  Book Now
                 </button>
               </div>
             </div>

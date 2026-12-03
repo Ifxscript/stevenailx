@@ -145,7 +145,7 @@ function ServiceCatalogModal({ isOpen, onClose, catalog }) {
           <header className="catalog-header">
             <div className="header-top">
               <h3>{catalog.title}</h3>
-              <button className="close-btn" onClick={onClose}><X size={24} /></button>
+              <button className="close-btn" onClick={onClose} aria-label="Close service catalog"><X size={24} /></button>
             </div>
 
             <div className="catalog-service-type-toggle" role="tablist" aria-label="Service location">

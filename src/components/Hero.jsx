@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Award, ArrowDownRight } from 'lucide-react';
+import { Award, ArrowDownRight, Pause, Play } from 'lucide-react';
 import { useLandingPage } from '../context/LandingPageContext';
 import { useBooking } from '../context/BookingContext';
 import './Hero.css';
@@ -25,6 +25,22 @@ function Hero() {
   const slides = useMemo(() => hero.slides || [], [hero.slides]);
   const [activeSlideIndex, setActiveSlideIndex] = useState(0);
   const [abujaTime, setAbujaTime] = useState(getAbujaTime);
+  const [isVideoPaused, setIsVideoPaused] = useState(() =>
+    typeof window !== 'undefined'
+      ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      : false
+  );
+  const videoRef = useRef(null);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    if (isVideoPaused) {
+      video.pause();
+    } else {
+      video.play().catch(() => {});
+    }
+  }, [isVideoPaused]);
 
   useEffect(() => {
     const id = window.setInterval(() => setAbujaTime(getAbujaTime()), 1000);
@@ -58,9 +74,10 @@ function Hero() {
     <section className="hero-video-section" id="home">
       {/* Full-bleed looping studio video */}
       <video
+        ref={videoRef}
         className="hero-bg-video"
         src="/studio-video.mp4"
-        autoPlay
+        autoPlay={!isVideoPaused}
         muted
         loop
         playsInline
@@ -129,7 +146,18 @@ function Hero() {
           <span className="hero-strip-item">
             ABUJA <span className="hero-strip-bracket">[ {abujaTime} ]</span>
           </span>
-          <span className="hero-strip-item">{todayLabel}</span>
+          <div className="hero-strip-right">
+            <span className="hero-strip-item">{todayLabel}</span>
+            <button
+              type="button"
+              className="hero-video-toggle"
+              onClick={() => setIsVideoPaused(p => !p)}
+              aria-label={isVideoPaused ? 'Play background video' : 'Pause background video'}
+              aria-pressed={isVideoPaused}
+            >
+              {isVideoPaused ? <Play size={12} /> : <Pause size={12} />}
+            </button>
+          </div>
         </div>
       </div>
     </section>

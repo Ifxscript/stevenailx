@@ -84,7 +84,7 @@ const DashboardBookingRow = ({ booking, onReview, onResumePayment }) => {
             </div>
           )}
           {(booking.orderId || booking.id) && (
-            <span style={{ fontSize: '0.72rem', color: '#aaa', fontWeight: 600, letterSpacing: '0.04em', marginTop: '2px', display: 'block' }}>
+            <span style={{ fontSize: '0.75rem', color: '#6E6568', fontWeight: 600, letterSpacing: '0.04em', marginTop: '2px', display: 'block' }}>
               {booking.orderId || booking.id}
             </span>
           )}
@@ -417,7 +417,7 @@ const UserDashboardModal = ({ isOpen, onClose }) => {
             <main className="dashboard-main">
               <header className="dashboard-header">
                 <h2>{TAB_TITLES[activeTab] || 'Dashboard'}</h2>
-                <button className="dashboard-close-btn" onClick={onClose}>
+                <button className="dashboard-close-btn" onClick={onClose} aria-label="Close dashboard">
                   <X size={24} />
                 </button>
               </header>
@@ -493,7 +493,7 @@ const UserDashboardModal = ({ isOpen, onClose }) => {
                           <h3 style={{ fontSize: '1.1rem', fontWeight: 700, color: 'var(--color-brown, #3a2a2a)', margin: '0 0 8px' }}>
                             {subTab === 'upcoming' ? 'No upcoming appointments' : 'No past appointments'}
                           </h3>
-                          <p style={{ fontSize: '0.9rem', color: '#999', margin: '0 0 24px', lineHeight: 1.5 }}>
+                          <p style={{ fontSize: '0.9rem', color: '#6E6568', margin: '0 0 24px', lineHeight: 1.5 }}>
                             {subTab === 'upcoming' 
                               ? 'Your scheduled appointments will appear here.' 
                               : 'Your visit history will appear here once you complete a booking.'}
