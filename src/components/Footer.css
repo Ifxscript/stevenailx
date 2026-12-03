@@ -142,17 +142,12 @@
   }
 }
 
-.footer-bottom-meta {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  flex-wrap: wrap;
-}
-
-.footer-credit {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
+.footer-credit-row {
+  margin-top: -36px;
+  margin-bottom: 32px;
+  font-size: 0.85rem;
+  color: var(--color-white-warm);
+  opacity: 0.72;
 }
 
 .footer-credit-link {

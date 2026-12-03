@@ -66,26 +66,25 @@ const Footer = () => {
           </div>
         </div>
 
+        <div className="footer-credit-row">
+          Crafted by{' '}
+          <a
+            href="https://wa.me/2347048465106?text=Hi%20ifxscript!%20I%20saw%20the%20SteveNailX%20website%20you%20built%20and%20would%20love%20to%20work%20with%20you."
+            target="_blank"
+            rel="noopener noreferrer"
+            className="footer-credit-link"
+          >
+            ifxscript
+          </a>
+        </div>
+
         {/* Bottom Bar */}
         <div className="footer-bottom">
           <div className="footer-lang">
             <Globe className="shadcn-icon" />
             <span>{footer.language}</span>
           </div>
-          <div className="footer-bottom-meta">
-            <p>© {new Date().getFullYear()} {footer.copyright}</p>
-            <span className="footer-credit">
-              Crafted by{' '}
-              <a
-                href="https://wa.me/2347048465106?text=Hi%20ifxscript!%20I%20saw%20the%20SteveNailX%20website%20you%20built%20and%20would%20love%20to%20work%20with%20you."
-                target="_blank"
-                rel="noopener noreferrer"
-                className="footer-credit-link"
-              >
-                ifxscript
-              </a>
-            </span>
-          </div>
+          <p>© {new Date().getFullYear()} {footer.copyright}</p>
         </div>
       </div>
     </footer>
