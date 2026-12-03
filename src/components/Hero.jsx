@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Award, ArrowDownRight, Pause, Play } from 'lucide-react';
+import { Award, ArrowDownRight } from 'lucide-react';
 import { useLandingPage } from '../context/LandingPageContext';
 import { useBooking } from '../context/BookingContext';
 import './Hero.css';
@@ -25,20 +25,6 @@ function Hero() {
   const slides = useMemo(() => hero.slides || [], [hero.slides]);
   const [activeSlideIndex, setActiveSlideIndex] = useState(0);
   const [abujaTime, setAbujaTime] = useState(getAbujaTime);
-  const [isVideoPaused, setIsVideoPaused] = useState(false);
-  const videoRef = useRef(null);
-
-  const toggleVideoPlayback = () => {
-    const video = videoRef.current;
-    if (!video) return;
-    if (video.paused) {
-      video.play().catch(() => {});
-      setIsVideoPaused(false);
-    } else {
-      video.pause();
-      setIsVideoPaused(true);
-    }
-  };
 
   useEffect(() => {
     const id = window.setInterval(() => setAbujaTime(getAbujaTime()), 1000);
@@ -72,7 +58,6 @@ function Hero() {
     <section className="hero-video-section" id="home">
       {/* Full-bleed looping studio video */}
       <video
-        ref={videoRef}
         className="hero-bg-video"
         src="/studio-video.mp4"
         autoPlay
@@ -144,18 +129,7 @@ function Hero() {
           <span className="hero-strip-item">
             ABUJA <span className="hero-strip-bracket">[ {abujaTime} ]</span>
           </span>
-          <div className="hero-strip-right">
-            <span className="hero-strip-item">{todayLabel}</span>
-            <button
-              type="button"
-              className="hero-video-toggle"
-              onClick={toggleVideoPlayback}
-              aria-label={isVideoPaused ? 'Play background video' : 'Pause background video'}
-              aria-pressed={isVideoPaused}
-            >
-              {isVideoPaused ? <Play size={12} /> : <Pause size={12} />}
-            </button>
-          </div>
+          <span className="hero-strip-item">{todayLabel}</span>
         </div>
       </div>
     </section>
