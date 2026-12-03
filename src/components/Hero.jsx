@@ -1,35 +1,15 @@
 import { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Award, ArrowDownRight } from 'lucide-react';
+import { ArrowDownRight } from 'lucide-react';
 import { useLandingPage } from '../context/LandingPageContext';
 import { useBooking } from '../context/BookingContext';
 import './Hero.css';
 
-function getAbujaTime() {
-  try {
-    return new Intl.DateTimeFormat('en-GB', {
-      timeZone: 'Africa/Lagos',
-      hour: '2-digit',
-      minute: '2-digit',
-      second: '2-digit',
-      hour12: false,
-    }).format(new Date());
-  } catch {
-    return new Date().toTimeString().slice(0, 8);
-  }
-}
-
 function Hero() {
-  const { hero, about } = useLandingPage();
+  const { hero } = useLandingPage();
   const { openBookingDrawer } = useBooking();
   const slides = useMemo(() => hero.slides || [], [hero.slides]);
   const [activeSlideIndex, setActiveSlideIndex] = useState(0);
-  const [abujaTime, setAbujaTime] = useState(getAbujaTime);
-
-  useEffect(() => {
-    const id = window.setInterval(() => setAbujaTime(getAbujaTime()), 1000);
-    return () => window.clearInterval(id);
-  }, []);
 
   useEffect(() => {
     if (!hero.rotation?.enabled || slides.length <= 1) return undefined;
@@ -44,15 +24,6 @@ function Hero() {
   const activeSlide = slides[activeSlideIndex] || null;
   const heading = activeSlide?.heading || 'Luxury nail artistry crafted for you';
   const subheading = activeSlide?.subheading || 'In-studio at Saham Plaza, Abuja or luxury Home Service at your doorstep.';
-
-  // Today's studio hours label for bottom strip
-  const todayLabel = useMemo(() => {
-    const dayName = new Date().toLocaleDateString('en-US', { weekday: 'long' }).toLowerCase();
-    const todayEntry = (about?.hours || []).find(h => h.name?.toLowerCase() === dayName);
-    if (!todayEntry) return 'SAHAM PLAZA, ABUJA';
-    if (!todayEntry.isOpen) return 'CLOSED TODAY';
-    return `OPEN · ${todayEntry.hours.replace(/12:00 am/i, '12:00 pm')}`;
-  }, [about?.hours]);
 
   return (
     <section className="hero-video-section" id="home">
@@ -70,17 +41,6 @@ function Hero() {
 
       <div className="hero-video-inner">
         <div className="hero-video-content">
-          {/* Frosted badge pill */}
-          <motion.div
-            className="hero-award-pill"
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, ease: 'easeOut' }}
-          >
-            <Award size={14} />
-            <span>Abuja&apos;s Premier Nail &amp; Beauty Studio</span>
-          </motion.div>
-
           {/* Bold white editorial headline */}
           <AnimatePresence mode="wait">
             <motion.h1
@@ -122,14 +82,6 @@ function Hero() {
             <span>Explore Services &amp; Prices</span>
             <ArrowDownRight size={15} />
           </motion.a>
-        </div>
-
-        {/* Bottom hairline metadata strip */}
-        <div className="hero-bottom-strip">
-          <span className="hero-strip-item">
-            ABUJA <span className="hero-strip-bracket">[ {abujaTime} ]</span>
-          </span>
-          <span className="hero-strip-item">{todayLabel}</span>
         </div>
       </div>
     </section>
