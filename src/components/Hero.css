@@ -4,7 +4,8 @@
 .hero-video-section {
   position: relative;
   width: 100%;
-  min-height: 86vh;
+  min-height: 100svh;
+  min-height: 100dvh;
   background-color: #120b0d;
   overflow: hidden;
   display: flex;
@@ -191,12 +192,12 @@
 
 @media (max-width: 768px) {
   .hero-video-section {
-    min-height: 76svh;
+    min-height: 100svh;
   }
 
   .hero-video-inner {
-    padding: calc(88px + env(safe-area-inset-top)) 20px 18px;
-    gap: 14px;
+    padding: calc(96px + env(safe-area-inset-top)) 20px 22px;
+    gap: 16px;
   }
 
   .hero-video-content {

@@ -25,22 +25,20 @@ function Hero() {
   const slides = useMemo(() => hero.slides || [], [hero.slides]);
   const [activeSlideIndex, setActiveSlideIndex] = useState(0);
   const [abujaTime, setAbujaTime] = useState(getAbujaTime);
-  const [isVideoPaused, setIsVideoPaused] = useState(() =>
-    typeof window !== 'undefined'
-      ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      : false
-  );
+  const [isVideoPaused, setIsVideoPaused] = useState(false);
   const videoRef = useRef(null);
 
-  useEffect(() => {
+  const toggleVideoPlayback = () => {
     const video = videoRef.current;
     if (!video) return;
-    if (isVideoPaused) {
-      video.pause();
-    } else {
+    if (video.paused) {
       video.play().catch(() => {});
+      setIsVideoPaused(false);
+    } else {
+      video.pause();
+      setIsVideoPaused(true);
     }
-  }, [isVideoPaused]);
+  };
 
   useEffect(() => {
     const id = window.setInterval(() => setAbujaTime(getAbujaTime()), 1000);
@@ -77,7 +75,7 @@ function Hero() {
         ref={videoRef}
         className="hero-bg-video"
         src="/studio-video.mp4"
-        autoPlay={!isVideoPaused}
+        autoPlay
         muted
         loop
         playsInline
@@ -151,7 +149,7 @@ function Hero() {
             <button
               type="button"
               className="hero-video-toggle"
-              onClick={() => setIsVideoPaused(p => !p)}
+              onClick={toggleVideoPlayback}
               aria-label={isVideoPaused ? 'Play background video' : 'Pause background video'}
               aria-pressed={isVideoPaused}
             >
