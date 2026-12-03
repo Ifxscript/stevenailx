@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useLandingPage } from '../context/LandingPageContext';
 import { useBooking } from '../context/BookingContext';
@@ -9,6 +9,39 @@ function Hero() {
   const { openBookingDrawer } = useBooking();
   const slides = useMemo(() => hero.slides || [], [hero.slides]);
   const [activeSlideIndex, setActiveSlideIndex] = useState(0);
+  const [videoPlaying, setVideoPlaying] = useState(false);
+  const videoRef = useRef(null);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+
+    // Fix React's missing HTML `muted` attribute bug on iOS Safari
+    video.defaultMuted = true;
+    video.muted = true;
+    video.setAttribute('muted', '');
+    video.setAttribute('playsinline', '');
+    video.setAttribute('webkit-playsinline', '');
+
+    const tryPlay = () => {
+      const promise = video.play();
+      if (promise && typeof promise.catch === 'function') {
+        promise.catch(() => {
+          // If iOS Low Power Mode blocks autoplay, start on the user's first touch
+          const resumeOnTouch = () => {
+            video.muted = true;
+            video.play().catch(() => {});
+            window.removeEventListener('touchstart', resumeOnTouch);
+            window.removeEventListener('pointerdown', resumeOnTouch);
+          };
+          window.addEventListener('touchstart', resumeOnTouch, { once: true, passive: true });
+          window.addEventListener('pointerdown', resumeOnTouch, { once: true, passive: true });
+        });
+      }
+    };
+
+    tryPlay();
+  }, []);
 
   useEffect(() => {
     if (!hero.rotation?.enabled || slides.length <= 1) return undefined;
@@ -26,15 +59,27 @@ function Hero() {
 
   return (
     <section className="hero-video-section" id="home">
-      {/* Full-bleed looping studio video */}
+      {/* Instant poster frame (prevents blank flash and hides iOS Low Power Mode play button) */}
+      <img
+        src="/studio-poster.jpg"
+        alt=""
+        aria-hidden="true"
+        className="hero-bg-poster"
+      />
+
+      {/* Full-bleed looping studio video — only visible once actively playing */}
       <video
-        className="hero-bg-video"
+        ref={videoRef}
+        className={`hero-bg-video ${videoPlaying ? 'is-playing' : ''}`}
         src="/studio-video.mp4"
+        poster="/studio-poster.jpg"
         autoPlay
         muted
         loop
         playsInline
         preload="auto"
+        onPlaying={() => setVideoPlaying(true)}
+        onPause={() => setVideoPlaying(false)}
       />
       <div className="hero-bg-scrim" aria-hidden="true" />
 

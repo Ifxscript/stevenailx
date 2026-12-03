@@ -14,6 +14,7 @@
   color: #ffffff;
 }
 
+.hero-bg-poster,
 .hero-bg-video {
   position: absolute;
   inset: 0;
@@ -23,6 +24,15 @@
   object-position: center;
   z-index: 0;
   pointer-events: none;
+}
+
+.hero-bg-video {
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.hero-bg-video.is-playing {
+  opacity: 1;
 }
 
 .hero-bg-video::-webkit-media-controls,
@@ -90,15 +100,14 @@
 
 /* Crisp white pill CTA */
 .hero-glass-cta {
-  width: 100%;
-  max-width: 380px;
-  padding: 15px 24px;
+  width: auto;
+  padding: 13px 28px;
   border-radius: 999px;
   border: none;
   background: #ffffff;
   color: #181214;
   font-family: var(--font-body);
-  font-size: 0.96rem;
+  font-size: 0.94rem;
   font-weight: 600;
   letter-spacing: -0.01em;
   cursor: pointer;
@@ -146,9 +155,9 @@
   }
 
   .hero-glass-cta {
-    max-width: 100%;
-    padding: 15px 20px;
-    font-size: 0.95rem;
+    width: auto;
+    padding: 13px 26px;
+    font-size: 0.92rem;
   }
 }
 
