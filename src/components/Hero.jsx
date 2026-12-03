@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowDownRight } from 'lucide-react';
 import { useLandingPage } from '../context/LandingPageContext';
 import { useBooking } from '../context/BookingContext';
 import './Hero.css';
@@ -55,33 +54,27 @@ function Hero() {
             </motion.h1>
           </AnimatePresence>
 
-          {/* Frosted glass CTA card */}
-          <motion.div
-            className="hero-glass-card"
-            initial={{ opacity: 0, y: 20 }}
+          {/* Direct subcopy over subtle dark fade */}
+          <motion.p
+            className="hero-direct-subcopy"
+            initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.12, ease: 'easeOut' }}
+            transition={{ duration: 0.7, delay: 0.1, ease: 'easeOut' }}
           >
-            <p className="hero-glass-subcopy">{subheading}</p>
-            <button
-              type="button"
-              className="hero-glass-cta"
-              onClick={() => openBookingDrawer()}
-            >
-              Book Appointment
-            </button>
-          </motion.div>
+            {subheading}
+          </motion.p>
 
-          <motion.a
-            href="#services"
-            className="hero-secondary-link"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.7, delay: 0.25 }}
+          {/* Clean white pill CTA directly on hero */}
+          <motion.button
+            type="button"
+            className="hero-glass-cta"
+            onClick={() => openBookingDrawer()}
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, delay: 0.18, ease: 'easeOut' }}
           >
-            <span>Explore Services &amp; Prices</span>
-            <ArrowDownRight size={15} />
-          </motion.a>
+            Book Appointment
+          </motion.button>
         </div>
       </div>
     </section>
