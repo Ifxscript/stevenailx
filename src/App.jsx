@@ -11,6 +11,7 @@ import { BookingProvider } from './context/BookingContext';
 import BookingDrawer from './components/booking/BookingDrawer';
 import BlogPage from './pages/BlogPage';
 import BlogPostPage from './pages/BlogPostPage';
+import LegalPage from './pages/LegalPage';
 import ProtectedRoute from './components/admin/ProtectedRoute';
 import ProtectedBlogRoute from './components/blog/ProtectedBlogRoute';
 
@@ -61,6 +62,10 @@ function App() {
                 <Route path="/socials" element={<SocialsPage />} />
                 <Route path="/blog" element={<BlogPage />} />
                 <Route path="/blog/:id" element={<BlogPostPage />} />
+                <Route path="/privacy-policy" element={<LegalPage type="privacy" />} />
+                <Route path="/privacy" element={<LegalPage type="privacy" />} />
+                <Route path="/terms-of-service" element={<LegalPage type="service" />} />
+                <Route path="/terms-of-use" element={<LegalPage type="use" />} />
                 
                 {/* Blog Editor Portal Route */}
                 <Route path="/blog-editor" element={

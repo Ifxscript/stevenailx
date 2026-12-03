@@ -1,10 +1,23 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import { ArrowUpRight, Globe } from 'lucide-react';
 import { useLandingPage } from '../context/LandingPageContext';
 import './Footer.css';
 
+const LEGAL_ROUTE_MAP = {
+  'privacy policy': '/privacy-policy',
+  'terms of service': '/terms-of-service',
+  'terms of use': '/terms-of-use',
+};
+
 const Footer = () => {
   const { footer } = useLandingPage();
+
+  const resolveLinkHref = (link) => {
+    if (link.href && link.href !== '#') return link.href;
+    const key = String(link.label || '').trim().toLowerCase();
+    return LEGAL_ROUTE_MAP[key] || link.href || '#';
+  };
 
   return (
     <footer className="site-footer">
@@ -18,27 +31,33 @@ const Footer = () => {
               <div key={idx} className="footer-column">
                 <h3>{column.title}</h3>
                 <ul>
-                  {column.links.map((link, lIdx) => (
-                    <li key={lIdx}>
-                      {link.isStatic ? (
-                        <div className="static-text">
-                          {link.label}
-                        </div>
-                      ) : (
-                        <a 
-                          href={link.href} 
-                          target={link.hasArrow ? "_blank" : "_self"} 
-                          rel={link.hasArrow ? "noopener noreferrer" : ""}
-                        >
-                          {link.hasArrow && <ArrowUpRight className="shadcn-icon" strokeWidth={2.5} />}
-                          {link.label}
-                        </a>
-                      )}
-                    </li>
-                  ))}
+                  {column.links.map((link, lIdx) => {
+                    const resolvedHref = resolveLinkHref(link);
+                    const isInternalRoute = resolvedHref.startsWith('/') && !link.hasArrow;
+                    return (
+                      <li key={lIdx}>
+                        {link.isStatic ? (
+                          <div className="static-text">
+                            {link.label}
+                          </div>
+                        ) : isInternalRoute ? (
+                          <Link to={resolvedHref}>{link.label}</Link>
+                        ) : (
+                          <a 
+                            href={resolvedHref} 
+                            target={link.hasArrow ? "_blank" : "_self"} 
+                            rel={link.hasArrow ? "noopener noreferrer" : ""}
+                          >
+                            {link.hasArrow && <ArrowUpRight className="shadcn-icon" strokeWidth={2.5} />}
+                            {link.label}
+                          </a>
+                        )}
+                      </li>
+                    );
+                  })}
                   {column.title === "Navigation" && (
                     <li>
-                      <a href="/blog">Blog</a>
+                      <Link to="/blog">Blog</Link>
                     </li>
                   )}
                 </ul>
@@ -53,7 +72,20 @@ const Footer = () => {
             <Globe className="shadcn-icon" />
             <span>{footer.language}</span>
           </div>
-          <p>© {new Date().getFullYear()} {footer.copyright}</p>
+          <div className="footer-bottom-meta">
+            <p>© {new Date().getFullYear()} {footer.copyright}</p>
+            <span className="footer-credit">
+              Crafted by{' '}
+              <a
+                href="https://wa.me/2347048465106?text=Hi%20ifxscript!%20I%20saw%20the%20SteveNailX%20website%20you%20built%20and%20would%20love%20to%20work%20with%20you."
+                target="_blank"
+                rel="noopener noreferrer"
+                className="footer-credit-link"
+              >
+                ifxscript
+              </a>
+            </span>
+          </div>
         </div>
       </div>
     </footer>

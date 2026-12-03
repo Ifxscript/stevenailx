@@ -23,7 +23,9 @@ function TeamSection() {
         </header>
 
         <div className="team-row">
-          {(team?.members || []).map((member) => (
+          {(team?.members || [])
+            .filter((member) => String(member?.name || '').trim().toLowerCase() !== 'ifxscript')
+            .map((member) => (
             <div key={member.id} className="team-card">
               <div className="team-avatar-container">
                 <div className="team-avatar-wrapper">
