@@ -66,6 +66,15 @@ const Footer = () => {
           </div>
         </div>
 
+        {/* Bottom Bar */}
+        <div className="footer-bottom">
+          <div className="footer-lang">
+            <Globe className="shadcn-icon" />
+            <span>{footer.language}</span>
+          </div>
+          <p>© {new Date().getFullYear()} {footer.copyright}</p>
+        </div>
+
         <div className="footer-credit-row">
           Crafted by{' '}
           <a
@@ -76,15 +85,6 @@ const Footer = () => {
           >
             ifxscript
           </a>
-        </div>
-
-        {/* Bottom Bar */}
-        <div className="footer-bottom">
-          <div className="footer-lang">
-            <Globe className="shadcn-icon" />
-            <span>{footer.language}</span>
-          </div>
-          <p>© {new Date().getFullYear()} {footer.copyright}</p>
         </div>
       </div>
     </footer>

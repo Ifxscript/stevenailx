@@ -143,11 +143,10 @@
 }
 
 .footer-credit-row {
-  margin-top: -36px;
-  margin-bottom: 32px;
+  margin-top: 20px;
   font-size: 0.85rem;
   color: var(--color-white-warm);
-  opacity: 0.72;
+  opacity: 0.55;
 }
 
 .footer-credit-link {
