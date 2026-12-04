@@ -21,6 +21,16 @@ const LandingPage = () => {
   const [isSalonCatalogOpen, setIsSalonCatalogOpen] = useState(false);
   const [isPortfolioOpen, setIsPortfolioOpen] = useState(false);
   const location = useLocation();
+
+  // Match root canvas to the dark video hero for iOS 26 Safari Liquid Glass / Dynamic Island
+  useEffect(() => {
+    document.documentElement.classList.add('landing-dark-root');
+    document.body.classList.add('landing-dark-root');
+    return () => {
+      document.documentElement.classList.remove('landing-dark-root');
+      document.body.classList.remove('landing-dark-root');
+    };
+  }, []);
   
   // Handle Gallery Modal from other pages
   useEffect(() => {

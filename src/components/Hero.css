@@ -4,8 +4,10 @@
 .hero-video-section {
   position: relative;
   width: 100%;
-  min-height: 100svh;
-  min-height: 100dvh;
+  margin-top: calc(-1 * env(safe-area-inset-top));
+  padding-top: env(safe-area-inset-top);
+  min-height: calc(100svh + env(safe-area-inset-top));
+  min-height: calc(100dvh + env(safe-area-inset-top));
   background-color: #120b0d;
   overflow: hidden;
   display: flex;
@@ -47,8 +49,9 @@
   z-index: 1;
   background: linear-gradient(
     180deg,
-    rgba(18, 11, 13, 0.52) 0%,
-    rgba(18, 11, 13, 0.14) 30%,
+    #120b0d 0%,
+    rgba(18, 11, 13, 0.34) 9%,
+    rgba(18, 11, 13, 0.14) 26%,
     rgba(18, 11, 13, 0.55) 56%,
     rgba(18, 11, 13, 0.88) 78%,
     #120b0d 100%

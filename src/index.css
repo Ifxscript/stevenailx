@@ -47,8 +47,15 @@ body,
   width: 100%;
 }
 
+/* iOS 26 Safari Liquid Glass: root canvas matches dark hero so Dynamic Island never flashes white */
+html.landing-dark-root,
+body.landing-dark-root,
+body.landing-dark-root #root {
+  background-color: #120b0d;
+}
+
 .landing-page {
-  background-color: #ffffff;
+  background: linear-gradient(180deg, #120b0d 0, #120b0d 100svh, #ffffff 100svh);
 }
 
 /* Seamless Apple TV-style dark-to-light dissolve into first section below hero */
