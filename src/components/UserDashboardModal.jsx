@@ -285,6 +285,7 @@ const UserDashboardModal = ({ isOpen, onClose }) => {
         metadata: {
           bookingId,
           orderId: booking.orderId || '',
+          depositOption: booking.depositOption || '',
         },
         onSuccess: (txn) => {
           setResumePhase('waiting');

@@ -8,15 +8,18 @@
   align-items: center;
   justify-content: space-between;
   padding: 0 16px;
-  background-color: transparent; /* Lightweight and minimal */
+  background-color: transparent;
+  /* Lightweight and minimal */
   z-index: 1000;
   /* Very subtle shadow for separation if needed, but keeping it minimal as requested */
 }
 
-.header-left, .header-right {
+.header-left,
+.header-right {
   display: flex;
   align-items: center;
-  flex: 0 0 44px; /* Ensure fixed width for items to keep center centered */
+  flex: 0 0 44px;
+  /* Ensure fixed width for items to keep center centered */
 }
 
 .header-right {
@@ -47,7 +50,8 @@
 }
 
 .context-pill {
-  background-color: #E5E1D8; /* Slightly darker muted tone for contrast */
+  background-color: #E5E1D8;
+  /* Slightly darker muted tone for contrast */
   padding: 6px 14px;
   border-radius: 20px;
   display: flex;
@@ -81,7 +85,8 @@
   height: 32px;
   background-color: #4a1a26;
   color: #fff;
-  border-radius: 8px; /* Slightly rounded square for that premium look */
+  border-radius: 8px;
+  /* Slightly rounded square for that premium look */
   display: flex;
   align-items: center;
   justify-content: center;
@@ -100,5 +105,12 @@
 @media (max-width: 1024px) {
   .admin-main {
     padding-top: 56px !important;
+  }
+}
+
+/* Hide mobile floating header on desktop where .admin-top-bar is shown */
+@media (min-width: 1025px) {
+  .admin-header-claude {
+    display: none;
   }
 }

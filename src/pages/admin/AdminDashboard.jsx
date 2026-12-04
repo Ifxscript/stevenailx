@@ -1,29 +1,49 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Routes, Route, Link, Navigate, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { db } from '../../lib/firebase';
 import { doc, getDoc, collection, query, onSnapshot } from 'firebase/firestore';
 import { useMobile } from '../../hooks/useMobile';
-import { 
-  BarChart3, Settings, Image as ImageIcon, ListOrdered, LogOut, 
-  Home, ChevronRight, Menu, X, Star, Users, MessageSquare, CalendarCheck, Clock, Plus
+import {
+  BarChart3, Settings, Image as ImageIcon, LogOut,
+  ChevronRight, CalendarCheck, ArrowUpRight,
+  LayoutGrid, Zap, Wallet, Check, Star, Users, TrendingUp, Clock
 } from 'lucide-react';
 import StudioManagementPage from './StudioManagementPage';
 import OperationsPage from './OperationsPage';
 import PaymentsPage from './PaymentsPage';
 import SettingsPage from '../../components/admin/SettingsPage';
-import AdminSidebar from '../../components/admin/AdminSidebar';
-import AdminHeader from '../../components/admin/AdminHeader';
+import { AdminToaster } from '../../components/admin/AdminToast';
+import '../../styles/admin-tokens.css';
 import './AdminDashboard.css';
 
 function AdminDashboard() {
   const { logout, currentUser } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [isSwitcherOpen, setIsSwitcherOpen] = useState(false);
+  const switcherRef = useRef(null);
+
+  useEffect(() => {
+    const handleOutsideClick = (e) => {
+      if (switcherRef.current && !switcherRef.current.contains(e.target)) {
+        setIsSwitcherOpen(false);
+      }
+    };
+    const handleEscape = (e) => {
+      if (e.key === 'Escape') setIsSwitcherOpen(false);
+    };
+    document.addEventListener('mousedown', handleOutsideClick);
+    document.addEventListener('keydown', handleEscape);
+    return () => {
+      document.removeEventListener('mousedown', handleOutsideClick);
+      document.removeEventListener('keydown', handleEscape);
+    };
+  }, []);
 
   const handleLogout = async () => {
     try {
+      setIsSwitcherOpen(false);
       await logout();
       navigate('/admin/login');
     } catch (err) {
@@ -32,41 +52,122 @@ function AdminDashboard() {
   };
 
   const navItems = [
-    { label: 'Overview', path: '/admin' },
-    { label: 'Studio Management', path: '/admin/studio-management' },
-    { label: 'Operations', path: '/admin/operations' },
-    { label: 'Payments', path: '/admin/payments' },
-    { label: 'Settings', path: '/admin/settings' },
+    { label: 'Overview',          desc: 'View dashboard insights',            path: '/admin',                   icon: <BarChart3 size={19} strokeWidth={1.8} /> },
+    { label: 'Studio Management', desc: 'Manage your studio settings',        path: '/admin/studio-management', icon: <LayoutGrid size={19} strokeWidth={1.8} /> },
+    { label: 'Operations',        desc: 'Control operations and workflows',   path: '/admin/operations',        icon: <Zap size={19} strokeWidth={1.8} /> },
+    { label: 'Payments',          desc: 'Handle transactions and payouts',    path: '/admin/payments',          icon: <Wallet size={19} strokeWidth={1.8} /> },
+    { label: 'Settings',          desc: 'Configure your account preferences', path: '/admin/settings',          icon: <Settings size={19} strokeWidth={1.8} /> },
   ];
 
   const currentLabel = navItems.find(item => item.path === location.pathname)?.label || 'Dashboard';
 
+  const userInitials = (currentUser?.displayName || currentUser?.email || 'A')
+    .split(/\s+/)
+    .filter(Boolean)
+    .map(p => p[0].toUpperCase())
+    .join('')
+    .slice(0, 2);
+
   return (
     <div className="admin-layout">
-      {/* Claude-style Fixed Header */}
-      <AdminHeader 
-        onMenuClick={() => setIsSidebarOpen(true)}
-        currentLabel={currentLabel}
-        currentUser={currentUser}
-      />
-
-      <AdminSidebar 
-        isOpen={isSidebarOpen} 
-        onClose={() => setIsSidebarOpen(false)}
-        currentUser={currentUser}
-        onLogout={handleLogout}
-      />
-
       {/* Main Content Area */}
       <main className="admin-main">
         <header className="admin-top-bar">
-          <div className="breadcrumb">
-            <span>Admin</span>
-            <ChevronRight size={14} />
-            <span className="current-page">{currentLabel}</span>
+          {/* Desktop Admin Popover Switcher */}
+          <div className="admin-switcher-wrap" ref={switcherRef}>
+            <button
+              type="button"
+              className="admin-switcher-trigger"
+              onClick={() => setIsSwitcherOpen(prev => !prev)}
+              aria-expanded={isSwitcherOpen}
+              aria-haspopup="menu"
+            >
+              <span className="admin-switcher-parent">
+                Admin <ChevronRight size={14} className={isSwitcherOpen ? 'rotated' : ''} />
+              </span>
+              <span className="admin-switcher-pill">{currentLabel}</span>
+            </button>
+
+            {isSwitcherOpen && (
+              <div className="admin-switcher-popover" role="menu">
+                <div className="admin-switcher-list">
+                  {navItems.map((item) => {
+                    const isActive = location.pathname === item.path;
+                    return (
+                      <Link
+                        key={item.path}
+                        to={item.path}
+                        role="menuitem"
+                        className={`admin-switcher-item ${isActive ? 'active' : ''}`}
+                        onClick={() => setIsSwitcherOpen(false)}
+                      >
+                        <span className="admin-switcher-icon">{item.icon}</span>
+                        <span className="admin-switcher-text">
+                          <span className="admin-switcher-label">{item.label}</span>
+                          <span className="admin-switcher-desc">{item.desc}</span>
+                        </span>
+                        {isActive && <Check size={16} className="admin-switcher-check" />}
+                      </Link>
+                    );
+                  })}
+                </div>
+
+                <div className="admin-switcher-divider" />
+
+                <Link
+                  to="/admin/settings"
+                  role="menuitem"
+                  className="admin-switcher-profile"
+                  onClick={() => setIsSwitcherOpen(false)}
+                >
+                  <div className="admin-switcher-profile-avatar">
+                    {currentUser?.photoURL ? (
+                      <img src={currentUser.photoURL} alt="" />
+                    ) : (
+                      <span>{userInitials}</span>
+                    )}
+                  </div>
+                  <div className="admin-switcher-text">
+                    <span className="admin-switcher-label">{currentUser?.displayName || 'Admin'}</span>
+                    <span className="admin-switcher-desc">{currentUser?.email || ''}</span>
+                  </div>
+                  <ChevronRight size={16} className="admin-switcher-chevron" />
+                </Link>
+
+                <div className="admin-switcher-divider" />
+
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="admin-switcher-logout"
+                  onClick={handleLogout}
+                >
+                  <LogOut size={18} strokeWidth={1.8} />
+                  <span>Log out</span>
+                </button>
+              </div>
+            )}
           </div>
+
           <div className="top-bar-actions">
-            <a href="/" target="_blank" className="view-site-btn">View Live Site</a>
+            <a href="/" target="_blank" rel="noopener noreferrer" className="view-site-btn" aria-label="View Live Site">
+              <span className="view-site-label">View Live Site</span>
+              <ArrowUpRight size={15} />
+            </a>
+            <span className="top-bar-divider" aria-hidden="true" />
+            <button
+              type="button"
+              className="top-bar-avatar"
+              onClick={() => setIsSwitcherOpen(prev => !prev)}
+              title={currentUser?.displayName || currentUser?.email || 'Admin'}
+              aria-label="Open admin menu"
+            >
+              {currentUser?.photoURL ? (
+                <img src={currentUser.photoURL} alt="" />
+              ) : (
+                <span>{(currentUser?.displayName || currentUser?.email || 'A').charAt(0).toUpperCase()}</span>
+              )}
+            </button>
           </div>
         </header>
 
@@ -87,9 +188,8 @@ function AdminDashboard() {
             <Route path="/reviews" element={<Navigate to="/admin/operations" replace />} />
           </Routes>
         </section>
+        <AdminToaster />
       </main>
-
-      {isSidebarOpen && <div className="sidebar-overlay" onClick={() => setIsSidebarOpen(false)} />}
     </div>
   );
 }
@@ -121,7 +221,7 @@ function DashboardOverview() {
           const avgRating = approvedReviews.length > 0
             ? (approvedReviews.reduce((sum, r) => sum + (r.rating || 0), 0) / approvedReviews.length).toFixed(1)
             : '0.0';
-          
+
           setStats(prev => ({
             ...prev,
             services: (d.services?.items?.length || 0) + (d.services?.otherItems?.length || 0),
@@ -243,143 +343,282 @@ function DashboardOverview() {
   };
   const t = trend();
 
-  /* ── design tokens (matches StudioAdminMobile) ── */
-  const T = { bg:'#f0ebe3', card:'#fff', bdr:'#e3dbd1', text:'#1a1714', sub:'#5c5852', mut:'#8a857d', mutBg:'#ede8e0', acc:'#c94b35', accBg:'#fdf3f1', dk:'#18130e', grn:'#1a9e5a', grnBg:'#f0faf5' };
-  const F = { fontFamily:'Inter, system-ui, sans-serif' };
+  const firstName = (currentUser?.displayName || 'Steve').split(/\s+/)[0];
+  const todayLabel = new Date().toLocaleDateString('en-GB', {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+  });
 
-  const StatCard = ({ label, value, sub, accent }) => (
-    <div style={{ background: T.card, borderRadius: 14, boxShadow:'0 1px 4px rgba(0,0,0,.07)', padding:'16px', flex:1 }}>
-      <div style={{ ...F, fontSize:22, fontWeight:800, color: accent ? T.acc : T.text, marginBottom:4 }}>{value ?? '—'}</div>
-      <div style={{ ...F, fontSize:12, fontWeight:700, color:T.mut }}>{label}</div>
-      {sub && <div style={{ ...F, fontSize:11, color: t.up ? T.grn : T.acc, marginTop:4, fontWeight:600 }}>{sub}</div>}
-    </div>
-  );
+  const pluralize = (n, singular, plural) => `${n} ${n === 1 ? singular : plural}`;
 
   return (
-    <div style={{ background:T.bg, minHeight:'100vh', fontFamily:'Inter, system-ui, sans-serif', padding:'24px 16px 48px' }}>
+    <div className="adm-page">
+      {/* Page Head */}
+      <div className="adm-page-head">
+        <h1 className="adm-page-title">Welcome back, {firstName}</h1>
+        <span className="adm-tabular" style={{ fontSize: '0.82rem', color: 'var(--adm-muted)', fontWeight: 500 }}>
+          {todayLabel}
+        </span>
+      </div>
 
-      {/* ── Header ── */}
-      <p style={{ ...F, fontSize:10, fontWeight:700, color:T.acc, letterSpacing:'.1em', textTransform:'uppercase', margin:'0 0 6px' }}>Overview</p>
-      <h1 style={{ ...F, fontSize:22, fontWeight:800, color:T.text, margin:'0 0 4px', letterSpacing:'-.3px', lineHeight:1.2 }}>
-        Welcome back, {currentUser?.displayName || 'Steve'}
-      </h1>
-      <p style={{ ...F, fontSize:13, color:T.sub, margin:'0 0 28px' }}>Your studio is live.</p>
-
-      {/* ── Pending requests alert ── */}
+      {/* Pending requests banner */}
       {bookingsStats.pending > 0 && (
-        <Link to="/admin/operations" style={{ textDecoration:'none', display:'block', marginBottom:16 }}>
-          <div style={{ background:T.accBg, border:`1px solid rgba(201,75,53,.25)`, borderRadius:14, padding:'14px 16px', display:'flex', alignItems:'center', justifyContent:'space-between' }}>
-            <div style={{ display:'flex', alignItems:'center', gap:10 }}>
-              <CalendarCheck size={18} color={T.acc} />
-              <span style={{ ...F, fontSize:14, fontWeight:700, color:T.acc }}>{bookingsStats.pending} booking request{bookingsStats.pending !== 1 ? 's' : ''} waiting</span>
-            </div>
-            <span style={{ ...F, fontSize:12, fontWeight:700, color:T.acc }}>Review →</span>
+        <Link
+          to="/admin/operations"
+          style={{
+            textDecoration: 'none',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 12,
+            marginBottom: 20,
+            padding: '13px 18px',
+            borderRadius: 'var(--adm-radius-md)',
+            background: 'var(--adm-accent-bg)',
+            border: '1px solid var(--adm-accent-border)',
+            color: 'var(--adm-accent)',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
+            <CalendarCheck size={17} style={{ flexShrink: 0 }} />
+            <span style={{ fontSize: '0.88rem', fontWeight: 600 }}>
+              {pluralize(bookingsStats.pending, 'booking request', 'booking requests')} awaiting review
+            </span>
           </div>
+          <span style={{ fontSize: '0.82rem', fontWeight: 700, flexShrink: 0 }}>Review →</span>
         </Link>
       )}
 
-      {/* ── Stats row ── */}
-      <div style={{ display:'flex', gap:8, marginBottom:24 }}>
-        <StatCard label="This week" value={bookingsStats.upcomingWeek} />
-        <StatCard label="This month" value={bookingsStats.thisMonth} sub={`${t.up ? '↑' : '↓'} ${t.val}% vs last`} />
-        <StatCard label="Pending" value={bookingsStats.pending} accent={bookingsStats.pending > 0} />
-      </div>
-      <div style={{ display:'flex', gap:8, marginBottom:28 }}>
-        <StatCard label="Total Users" value={stats?.totalUsers} />
-        <StatCard label="Portfolio" value={stats?.portfolio} />
-        <StatCard label="Avg Rating" value={stats?.avgRating ? `⭐ ${stats.avgRating}` : '—'} />
-      </div>
-
-      {/* ── Recent Reviews ── */}
-      <div style={{ marginBottom:28 }}>
-        <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:12 }}>
-          <span style={{ ...F, fontSize:13, fontWeight:700, color:T.text }}>Recent Reviews</span>
-          <Link to="/admin/operations" style={{ ...F, fontSize:12, fontWeight:600, color:T.acc, textDecoration:'none' }}>See all →</Link>
+      {/* KPI Strip */}
+      <div className="adm-kpi-grid">
+        <div className="adm-kpi">
+          <div className="adm-kpi-top">
+            <span className="adm-kpi-label">This Week</span>
+            <CalendarCheck size={15} />
+          </div>
+          <div className="adm-kpi-value">{bookingsStats.upcomingWeek}</div>
+          <div className="adm-kpi-sub">Upcoming bookings</div>
         </div>
-        {recentReviews.length === 0 ? (
-          <div style={{ border:`1.5px dashed ${T.bdr}`, borderRadius:14, padding:'28px 16px', textAlign:'center' }}>
-            <span style={{ ...F, fontSize:13, color:T.mut }}>No reviews yet</span>
+
+        <div className="adm-kpi">
+          <div className="adm-kpi-top">
+            <span className="adm-kpi-label">This Month</span>
+            <TrendingUp size={15} />
           </div>
-        ) : (
-          <div style={{ background:T.card, borderRadius:14, boxShadow:'0 1px 4px rgba(0,0,0,.07)', overflow:'hidden' }}>
-            {recentReviews.filter(Boolean).map((rev, idx) => (
-              <div key={rev.id || idx} style={{ display:'flex', gap:12, padding:'13px 16px', borderBottom: idx < recentReviews.length-1 ? `1px solid ${T.bdr}` : 'none' }}>
-                <div style={{ width:36, height:36, borderRadius:'50%', background:T.mutBg, display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}>
-                  <span style={{ ...F, fontSize:14, fontWeight:700, color:T.text }}>{(rev.name||'C').charAt(0)}</span>
-                </div>
-                <div style={{ flex:1, overflow:'hidden' }}>
-                  <div style={{ display:'flex', alignItems:'center', gap:6, marginBottom:3 }}>
-                    <span style={{ ...F, fontSize:13, fontWeight:700, color:T.text }}>{rev.name || 'Guest'}</span>
-                    <span style={{ ...F, fontSize:11, color:'#f59e0b' }}>{'⭐'.repeat(rev.rating || 5)}</span>
-                  </div>
-                  <p style={{ ...F, fontSize:12, color:T.sub, margin:0, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>"{rev.comment || ''}"</p>
-                </div>
-              </div>
-            ))}
+          <div className="adm-kpi-value">{bookingsStats.thisMonth}</div>
+          <div className={`adm-kpi-sub ${t.up ? 'up' : 'down'}`}>
+            {t.up ? '↑' : '↓'} {t.val}% vs last month
           </div>
-        )}
+        </div>
+
+        <div className="adm-kpi">
+          <div className="adm-kpi-top">
+            <span className="adm-kpi-label">Pending</span>
+            <Clock size={15} />
+          </div>
+          <div className={`adm-kpi-value ${bookingsStats.pending > 0 ? 'accent' : ''}`}>
+            {bookingsStats.pending}
+          </div>
+          <div className="adm-kpi-sub">Requests</div>
+        </div>
+
+        <div className="adm-kpi">
+          <div className="adm-kpi-top">
+            <span className="adm-kpi-label">Clients</span>
+            <Users size={15} />
+          </div>
+          <div className="adm-kpi-value">{stats?.totalUsers ?? '—'}</div>
+          <div className="adm-kpi-sub">Registered</div>
+        </div>
+
+        <div className="adm-kpi">
+          <div className="adm-kpi-top">
+            <span className="adm-kpi-label">Portfolio</span>
+            <ImageIcon size={15} />
+          </div>
+          <div className="adm-kpi-value">{stats?.portfolio ?? '—'}</div>
+          <div className="adm-kpi-sub">Published pieces</div>
+        </div>
+
+        <div className="adm-kpi">
+          <div className="adm-kpi-top">
+            <span className="adm-kpi-label">Rating</span>
+            <Star size={15} />
+          </div>
+          <div className="adm-kpi-value">{stats?.avgRating ?? '—'}</div>
+          <div className="adm-kpi-sub">
+            {stats?.reviews != null ? pluralize(stats.reviews, 'review', 'reviews') : 'Average score'}
+          </div>
+        </div>
       </div>
 
-      {/* ── Recent Gallery ── */}
-      {recentPhotos.filter(p => p?.image).length > 0 && (
-        <div style={{ marginBottom:28 }}>
-          <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:12 }}>
-            <span style={{ ...F, fontSize:13, fontWeight:700, color:T.text }}>Gallery Snapshot</span>
-            <Link to="/admin/studio-management" style={{ ...F, fontSize:12, fontWeight:600, color:T.acc, textDecoration:'none' }}>Manage →</Link>
+      {/* 2-Column Split: Recent Signups + Recent Reviews */}
+      <div className="adm-two-col" style={{ marginBottom: 28 }}>
+        {/* Recent Signups */}
+        <div>
+          <div className="adm-section-head">
+            <h2 className="adm-section-title">
+              Recent Signups
+              <span className="adm-section-count">{recentUsers.length}</span>
+            </h2>
+            <Link to="/admin/operations" className="adm-link">See all →</Link>
           </div>
-          <div style={{ display:'grid', gridTemplateColumns:'repeat(4,1fr)', gap:8 }}>
+          {recentUsers.length === 0 ? (
+            <div className="adm-empty">No signups yet</div>
+          ) : (
+            <div className="adm-card" style={{ overflow: 'hidden' }}>
+              {recentUsers.map((user, idx) => (
+                <div
+                  key={user.id}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 12,
+                    padding: '13px 16px',
+                    borderBottom: idx < recentUsers.length - 1 ? '1px solid var(--adm-border)' : 'none',
+                  }}
+                >
+                  <div
+                    style={{
+                      width: 34,
+                      height: 34,
+                      borderRadius: '50%',
+                      background: 'var(--adm-surface-muted)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      flexShrink: 0,
+                      fontSize: '0.8rem',
+                      fontWeight: 700,
+                      color: 'var(--adm-ink)',
+                    }}
+                  >
+                    {(user.displayName || user.name || 'U').charAt(0).toUpperCase()}
+                  </div>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div
+                      title={user.displayName || user.name || 'Unknown'}
+                      style={{ fontSize: '0.86rem', fontWeight: 600, color: 'var(--adm-ink)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
+                    >
+                      {user.displayName || user.name || 'Unknown'}
+                    </div>
+                    <div
+                      title={user.email}
+                      style={{ fontSize: '0.76rem', color: 'var(--adm-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
+                    >
+                      {user.email}
+                    </div>
+                  </div>
+                  <span className="adm-badge adm-badge-muted adm-tabular">
+                    {pluralize(user.bookingCount, 'booking', 'bookings')}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Recent Reviews */}
+        <div>
+          <div className="adm-section-head">
+            <h2 className="adm-section-title">
+              Recent Reviews
+              <span className="adm-section-count">{recentReviews.length}</span>
+            </h2>
+            <Link to="/admin/operations" className="adm-link">See all →</Link>
+          </div>
+          {recentReviews.length === 0 ? (
+            <div className="adm-empty">No reviews yet</div>
+          ) : (
+            <div className="adm-card" style={{ overflow: 'hidden' }}>
+              {recentReviews.filter(Boolean).map((rev, idx) => (
+                <div
+                  key={rev.id || idx}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'flex-start',
+                    gap: 12,
+                    padding: '13px 16px',
+                    borderBottom: idx < recentReviews.length - 1 ? '1px solid var(--adm-border)' : 'none',
+                  }}
+                >
+                  <div
+                    style={{
+                      width: 34,
+                      height: 34,
+                      borderRadius: '50%',
+                      background: 'var(--adm-surface-muted)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      flexShrink: 0,
+                      fontSize: '0.8rem',
+                      fontWeight: 700,
+                      color: 'var(--adm-ink)',
+                    }}
+                  >
+                    {(rev.name || 'C').charAt(0).toUpperCase()}
+                  </div>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 4 }}>
+                      <span style={{ fontSize: '0.86rem', fontWeight: 600, color: 'var(--adm-ink)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                        {rev.name || 'Guest'}
+                      </span>
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3, fontSize: '0.76rem', fontWeight: 700, color: 'var(--adm-amber)', flexShrink: 0 }} className="adm-tabular">
+                        <Star size={12} fill="currentColor" strokeWidth={1.8} />
+                        {Number(rev.rating || 5).toFixed(1)}
+                      </span>
+                    </div>
+                    <p
+                      style={{
+                        fontSize: '0.8rem',
+                        color: 'var(--adm-sub)',
+                        margin: 0,
+                        lineHeight: 1.45,
+                        display: '-webkit-box',
+                        WebkitLineClamp: 2,
+                        WebkitBoxOrient: 'vertical',
+                        overflow: 'hidden',
+                      }}
+                    >
+                      {rev.comment || 'No comment left.'}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Gallery Snapshot */}
+      {recentPhotos.filter(p => p?.image).length > 0 && (
+        <div>
+          <div className="adm-section-head">
+            <h2 className="adm-section-title">Gallery Snapshot</h2>
+            <Link to="/admin/studio-management" className="adm-link">Manage →</Link>
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))', gap: 10 }}>
             {recentPhotos.filter(p => p?.image).map((p, idx) => (
-              <div key={idx} style={{ aspectRatio:'1', borderRadius:10, overflow:'hidden', background:T.mutBg }}>
-                <img src={p.image} alt="" style={{ width:'100%', height:'100%', objectFit:'cover' }} />
-              </div>
+              <Link
+                key={idx}
+                to="/admin/studio-management"
+                style={{
+                  aspectRatio: '1',
+                  borderRadius: 'var(--adm-radius-md)',
+                  overflow: 'hidden',
+                  background: 'var(--adm-surface-muted)',
+                  border: '1px solid var(--adm-border)',
+                  display: 'block',
+                }}
+              >
+                <img src={p.image} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+              </Link>
             ))}
           </div>
         </div>
       )}
-
-      {/* ── Recent Signups ── */}
-      <div style={{ marginBottom:28 }}>
-        <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:12 }}>
-          <span style={{ ...F, fontSize:13, fontWeight:700, color:T.text }}>Recent Signups</span>
-          <Link to="/admin/operations" style={{ ...F, fontSize:12, fontWeight:600, color:T.acc, textDecoration:'none' }}>See all →</Link>
-        </div>
-        {recentUsers.length === 0 ? (
-          <div style={{ border:`1.5px dashed ${T.bdr}`, borderRadius:14, padding:'28px 16px', textAlign:'center' }}>
-            <span style={{ ...F, fontSize:13, color:T.mut }}>No signups yet</span>
-          </div>
-        ) : (
-          <div style={{ background:T.card, borderRadius:14, boxShadow:'0 1px 4px rgba(0,0,0,.07)', overflow:'hidden' }}>
-            {recentUsers.map((user, idx) => (
-              <div key={user.id} style={{ display:'flex', alignItems:'center', gap:12, padding:'13px 16px', borderBottom: idx < recentUsers.length-1 ? `1px solid ${T.bdr}` : 'none' }}>
-                <div style={{ width:36, height:36, borderRadius:'50%', background:T.mutBg, display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}>
-                  <span style={{ ...F, fontSize:13, fontWeight:700, color:T.text }}>{(user.displayName||user.name||'U').charAt(0).toUpperCase()}</span>
-                </div>
-                <div style={{ flex:1, overflow:'hidden' }}>
-                  <div style={{ ...F, fontSize:13, fontWeight:600, color:T.text, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{user.displayName||user.name||'Unknown'}</div>
-                  <div style={{ ...F, fontSize:11, color:T.mut, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{user.email}</div>
-                </div>
-                <span style={{ ...F, fontSize:11, fontWeight:700, padding:'2px 8px', borderRadius:999, background:T.mutBg, color:T.sub, flexShrink:0 }}>{user.bookingCount} bk</span>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
-
-      {/* ── Quick links ── */}
-      <p style={{ ...F, fontSize:11, fontWeight:700, color:T.mut, textTransform:'uppercase', letterSpacing:'.08em', marginBottom:12 }}>Quick Links</p>
-      <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:8 }}>
-        {[
-          { label:'Booking Requests', to:'/admin/operations', icon:<CalendarCheck size={15}/>, accent:bookingsStats.pending > 0 },
-          { label:'Add to Portfolio', to:'/admin/studio-management', icon:<ImageIcon size={15}/> },
-          { label:'Manage Reviews', to:'/admin/operations', icon:<MessageSquare size={15}/> },
-          { label:'Settings', to:'/admin/settings', icon:<Settings size={15}/> },
-        ].map(link => (
-          <Link key={link.label} to={link.to} style={{ textDecoration:'none', display:'flex', alignItems:'center', gap:10, padding:'14px', background: link.accent ? T.accBg : T.card, borderRadius:12, boxShadow:'0 1px 4px rgba(0,0,0,.07)', border: link.accent ? `1px solid rgba(201,75,53,.2)` : 'none' }}>
-            <span style={{ color: link.accent ? T.acc : T.mut }}>{link.icon}</span>
-            <span style={{ ...F, fontSize:13, fontWeight:600, color: link.accent ? T.acc : T.text }}>{link.label}</span>
-          </Link>
-        ))}
-      </div>
     </div>
   );
 }

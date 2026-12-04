@@ -4,8 +4,8 @@ import { doc, getDoc, updateDoc, collection, getDocs } from 'firebase/firestore'
 import { useAuth } from '../../context/AuthContext';
 import { Plus, Trash2, Loader2, CheckCircle2, Mail, Lock, Database } from 'lucide-react';
 
-const T = { bg:'#f0ebe3', card:'#fff', bdr:'#e3dbd1', text:'#1a1714', sub:'#5c5852', mut:'#8a857d', mutBg:'#ede8e0', acc:'#c94b35', dk:'#18130e', grn:'#1a9e5a', grnBg:'#f0faf5' };
-const F = (s) => ({ fontFamily:'Inter, system-ui, sans-serif', ...s });
+const T = { bg: '#FAF8F7', card: '#fff', bdr: '#EAE2DF', text: '#22191B', sub: '#5B4E51', mut: '#6E6568', mutBg: '#F3ECEA', acc: '#8B3A4A', dk: '#8B3A4A', grn: '#18794E', grnBg: '#ECFDF3' };
+const F = (s) => ({ fontFamily: 'Inter, system-ui, sans-serif', ...s });
 
 function SettingsPage() {
   const { currentUser } = useAuth();
@@ -48,7 +48,7 @@ function SettingsPage() {
     setSaving(true);
     try {
       const docRef = doc(db, 'site_content', 'landing_page');
-      
+
       // 1. Update the security roster doc
       await updateDoc(docRef, {
         'security.adminEmails': adminEmails.filter(e => e && e.trim() !== ''),
@@ -60,7 +60,7 @@ function SettingsPage() {
       // (This ensures UsersManager and other components see the role immediately)
       const usersRef = collection(db, 'users');
       const allUsersSnap = await getDocs(usersRef);
-      
+
       const batchPromises = allUsersSnap.docs.map(async (userDoc) => {
         const userData = userDoc.data();
         const email = userData.email?.toLowerCase();
@@ -77,7 +77,7 @@ function SettingsPage() {
       });
 
       await Promise.all(batchPromises);
-      
+
       alert("✅ Security updated and roles synchronized.");
     } catch (err) {
       console.error(err);
@@ -98,9 +98,9 @@ function SettingsPage() {
   const removeAdminEmail = (email) => {
     const targetEmail = email.trim().toLowerCase();
     const currentEmail = currentUser?.email?.trim().toLowerCase();
-    
+
     if (targetEmail === currentEmail) return;
-    
+
     setAdminEmails(prev => prev.filter(e => e.trim().toLowerCase() !== targetEmail));
     setConfirmDeleteEmail(null);
   };
@@ -120,20 +120,20 @@ function SettingsPage() {
   };
 
   const EmailRow = ({ email, isYou, onDelete, cfmEmail, setCfm }) => (
-    <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', padding:'13px 0', borderBottom:`1px solid ${T.bdr}` }}>
-      <div style={{ display:'flex', alignItems:'center', gap:10 }}>
-        <CheckCircle2 size={14} color={T.grn} style={{ opacity:.5 }} />
-        <span style={F({ fontSize:14, fontWeight:600, color:T.text })}>{email}</span>
-        {isYou && <span style={F({ fontSize:10, fontWeight:800, padding:'2px 7px', borderRadius:999, background:T.grnBg, color:T.grn })}>YOU</span>}
+    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '13px 0', borderBottom: `1px solid ${T.bdr}` }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+        <CheckCircle2 size={14} color={T.grn} style={{ opacity: .5 }} />
+        <span style={F({ fontSize: 14, fontWeight: 600, color: T.text })}>{email}</span>
+        {isYou && <span style={F({ fontSize: 10, fontWeight: 800, padding: '2px 7px', borderRadius: 999, background: T.grnBg, color: T.grn })}>YOU</span>}
       </div>
       {!isYou && (
         cfmEmail === email ? (
-          <div style={{ display:'flex', gap:6 }}>
-            <button onClick={() => onDelete(email)} style={F({ height:28, padding:'0 10px', borderRadius:999, background:'#fee2e2', color:'#991b1b', border:'none', fontSize:12, fontWeight:700, cursor:'pointer' })}>Remove</button>
-            <button onClick={() => setCfm(null)} style={F({ height:28, padding:'0 10px', borderRadius:999, background:T.mutBg, color:T.sub, border:'none', fontSize:12, fontWeight:500, cursor:'pointer' })}>Cancel</button>
+          <div style={{ display: 'flex', gap: 6 }}>
+            <button onClick={() => onDelete(email)} style={F({ height: 28, padding: '0 10px', borderRadius: 999, background: '#fee2e2', color: '#991b1b', border: 'none', fontSize: 12, fontWeight: 700, cursor: 'pointer' })}>Remove</button>
+            <button onClick={() => setCfm(null)} style={F({ height: 28, padding: '0 10px', borderRadius: 999, background: T.mutBg, color: T.sub, border: 'none', fontSize: 12, fontWeight: 500, cursor: 'pointer' })}>Cancel</button>
           </div>
         ) : (
-          <button onClick={() => setCfm(email)} style={{ background:'transparent', border:'none', cursor:'pointer', padding:8, display:'flex', alignItems:'center' }}>
+          <button onClick={() => setCfm(email)} style={{ background: 'transparent', border: 'none', cursor: 'pointer', padding: 8, display: 'flex', alignItems: 'center' }}>
             <Trash2 size={15} color={T.acc} />
           </button>
         )
@@ -142,15 +142,15 @@ function SettingsPage() {
   );
 
   const InviteRow = ({ value, onChange, onAdd, placeholder }) => (
-    <div style={{ display:'flex', gap:8, marginTop:8 }}>
+    <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
       <input
         value={value}
         onChange={e => onChange(e.target.value)}
         onKeyDown={e => e.key === 'Enter' && onAdd()}
         placeholder={placeholder}
-        style={F({ flex:1, height:44, padding:'0 14px', border:`1px solid ${T.bdr}`, borderRadius:10, fontSize:14, color:T.text, outline:'none', background:'#fff' })}
+        style={F({ flex: 1, height: 44, padding: '0 14px', border: `1px solid ${T.bdr}`, borderRadius: 10, fontSize: 14, color: T.text, outline: 'none', background: '#fff' })}
       />
-      <button onClick={onAdd} style={{ width:44, height:44, borderRadius:10, background:T.dk, border:'none', cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center' }}>
+      <button onClick={onAdd} style={{ width: 44, height: 44, borderRadius: 10, background: T.dk, border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
         <Plus size={16} color="#fff" />
       </button>
     </div>
@@ -158,33 +158,33 @@ function SettingsPage() {
 
   if (loading) {
     return (
-      <div style={{ background:T.bg, minHeight:'60vh', display:'flex', alignItems:'center', justifyContent:'center' }}>
+      <div style={{ background: T.bg, minHeight: '60vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
         <Loader2 className="animate-spin" size={28} color={T.mut} />
       </div>
     );
   }
 
   return (
-    <div style={{ background:T.bg, fontFamily:'Inter, system-ui, sans-serif', padding:'24px 16px 48px' }}>
-      <p style={F({ fontSize:10, fontWeight:700, color:T.acc, letterSpacing:'.1em', textTransform:'uppercase', margin:'0 0 6px' })}>Settings</p>
-      <h1 style={F({ fontSize:22, fontWeight:800, color:T.text, margin:'0 0 28px', letterSpacing:'-.3px', lineHeight:1.2 })}>Access & Security</h1>
+    <div style={{ background: T.bg, fontFamily: 'Inter, system-ui, sans-serif', padding: '24px 16px 48px' }}>
+      <p style={F({ fontSize: 10, fontWeight: 700, color: T.acc, letterSpacing: '.1em', textTransform: 'uppercase', margin: '0 0 6px' })}>Settings</p>
+      <h1 style={F({ fontSize: 22, fontWeight: 800, color: T.text, margin: '0 0 28px', letterSpacing: '-.3px', lineHeight: 1.2 })}>Access & Security</h1>
 
       {/* ── Active admin info ── */}
-      <div style={{ background:T.card, borderRadius:14, boxShadow:'0 1px 4px rgba(0,0,0,.07)', padding:'16px', marginBottom:16 }}>
-        <div style={{ display:'flex', alignItems:'center', gap:10, padding:'10px 12px', background:T.mutBg, borderRadius:10, marginBottom:12 }}>
+      <div style={{ background: T.card, borderRadius: 14, boxShadow: '0 1px 4px rgba(0,0,0,.07)', padding: '16px', marginBottom: 16 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 12px', background: T.mutBg, borderRadius: 10, marginBottom: 12 }}>
           <Mail size={14} color={T.mut} />
-          <span style={F({ fontSize:14, fontWeight:600, color:T.text })}>{currentUser?.email}</span>
+          <span style={F({ fontSize: 14, fontWeight: 600, color: T.text })}>{currentUser?.email}</span>
         </div>
-        <div style={{ display:'flex', alignItems:'center', gap:10, padding:'10px 12px', background:T.mutBg, borderRadius:10 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 12px', background: T.mutBg, borderRadius: 10 }}>
           <Lock size={14} color={T.mut} />
-          <span style={F({ fontSize:14, fontWeight:600, color:T.text })}>Super Admin Access</span>
+          <span style={F({ fontSize: 14, fontWeight: 600, color: T.text })}>Super Admin Access</span>
         </div>
       </div>
 
       {/* ── Admin roster ── */}
-      <div style={{ background:T.card, borderRadius:14, boxShadow:'0 1px 4px rgba(0,0,0,.07)', padding:'16px', marginBottom:16 }}>
-        <p style={F({ fontSize:11, fontWeight:700, color:T.mut, textTransform:'uppercase', letterSpacing:'.08em', margin:'0 0 4px' })}>Admin Roster</p>
-        <p style={F({ fontSize:12, color:T.sub, margin:'0 0 12px' })}>Emails with full dashboard access.</p>
+      <div style={{ background: T.card, borderRadius: 14, boxShadow: '0 1px 4px rgba(0,0,0,.07)', padding: '16px', marginBottom: 16 }}>
+        <p style={F({ fontSize: 11, fontWeight: 700, color: T.mut, textTransform: 'uppercase', letterSpacing: '.08em', margin: '0 0 4px' })}>Admin Roster</p>
+        <p style={F({ fontSize: 12, color: T.sub, margin: '0 0 12px' })}>Emails with full dashboard access.</p>
         {adminEmails.map(email => (
           <EmailRow
             key={email} email={email}
@@ -198,11 +198,11 @@ function SettingsPage() {
       </div>
 
       {/* ── Marketer roster ── */}
-      <div style={{ background:T.card, borderRadius:14, boxShadow:'0 1px 4px rgba(0,0,0,.07)', padding:'16px', marginBottom:24 }}>
-        <p style={F({ fontSize:11, fontWeight:700, color:T.mut, textTransform:'uppercase', letterSpacing:'.08em', margin:'0 0 4px' })}>Marketer Roster</p>
-        <p style={F({ fontSize:12, color:T.sub, margin:'0 0 12px' })}>Limited access — blog editor only.</p>
+      <div style={{ background: T.card, borderRadius: 14, boxShadow: '0 1px 4px rgba(0,0,0,.07)', padding: '16px', marginBottom: 24 }}>
+        <p style={F({ fontSize: 11, fontWeight: 700, color: T.mut, textTransform: 'uppercase', letterSpacing: '.08em', margin: '0 0 4px' })}>Marketer Roster</p>
+        <p style={F({ fontSize: 12, color: T.sub, margin: '0 0 12px' })}>Limited access — blog editor only.</p>
         {marketerEmails.length === 0 && (
-          <p style={F({ fontSize:13, color:T.mut, padding:'8px 0' })}>No marketers added yet.</p>
+          <p style={F({ fontSize: 13, color: T.mut, padding: '8px 0' })}>No marketers added yet.</p>
         )}
         {marketerEmails.map(email => (
           <EmailRow
@@ -218,17 +218,17 @@ function SettingsPage() {
 
       {/* ── Social Links ── */}
       {socials.length > 0 && (
-        <div style={{ background:T.card, borderRadius:14, boxShadow:'0 1px 4px rgba(0,0,0,.07)', padding:'16px', marginBottom:16 }}>
-          <p style={F({ fontSize:11, fontWeight:700, color:T.mut, textTransform:'uppercase', letterSpacing:'.08em', margin:'0 0 4px' })}>Social Links</p>
-          <p style={F({ fontSize:12, color:T.sub, margin:'0 0 12px' })}>Update the URLs shown on your Socials page.</p>
+        <div style={{ background: T.card, borderRadius: 14, boxShadow: '0 1px 4px rgba(0,0,0,.07)', padding: '16px', marginBottom: 16 }}>
+          <p style={F({ fontSize: 11, fontWeight: 700, color: T.mut, textTransform: 'uppercase', letterSpacing: '.08em', margin: '0 0 4px' })}>Social Links</p>
+          <p style={F({ fontSize: 12, color: T.sub, margin: '0 0 12px' })}>Update the URLs shown on your Socials page.</p>
           {socials.map((s, i) => (
-            <div key={s.id ?? i} style={{ marginBottom:10 }}>
-              <p style={F({ fontSize:12, fontWeight:600, color:T.sub, margin:'0 0 4px' })}>{s.label}</p>
+            <div key={s.id ?? i} style={{ marginBottom: 10 }}>
+              <p style={F({ fontSize: 12, fontWeight: 600, color: T.sub, margin: '0 0 4px' })}>{s.label}</p>
               <input
                 value={s.href || ''}
                 onChange={e => setSocials(prev => prev.map((item, idx) => idx === i ? { ...item, href: e.target.value.trim() } : item))}
                 placeholder="https://..."
-                style={F({ width:'100%', height:42, padding:'0 12px', border:`1px solid ${T.bdr}`, borderRadius:10, fontSize:13, color:T.text, outline:'none', background:'#fff', boxSizing:'border-box' })}
+                style={F({ width: '100%', height: 42, padding: '0 12px', border: `1px solid ${T.bdr}`, borderRadius: 10, fontSize: 13, color: T.text, outline: 'none', background: '#fff', boxSizing: 'border-box' })}
               />
             </div>
           ))}
@@ -236,15 +236,15 @@ function SettingsPage() {
       )}
 
       {/* ── Cloud sync note ── */}
-      <div style={{ display:'flex', alignItems:'center', gap:8, justifyContent:'center', marginBottom:24, opacity:.6 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8, justifyContent: 'center', marginBottom: 24, opacity: .6 }}>
         <Database size={13} color={T.grn} />
-        <span style={F({ fontSize:11, fontWeight:700, color:T.grn, letterSpacing:'.06em', textTransform:'uppercase' })}>Cloud Engine Synchronized</span>
+        <span style={F({ fontSize: 11, fontWeight: 700, color: T.grn, letterSpacing: '.06em', textTransform: 'uppercase' })}>Cloud Engine Synchronized</span>
       </div>
 
       {/* ── Save / Discard ── */}
-      <div style={{ display:'flex', gap:10 }}>
-        <button onClick={fetchSecuritySettings} style={F({ flex:1, height:48, borderRadius:999, border:`1px solid ${T.bdr}`, background:'transparent', fontSize:14, fontWeight:500, color:T.sub, cursor:'pointer' })}>Discard</button>
-        <button onClick={handleSaveSecurity} disabled={saving} style={F({ flex:2, height:48, borderRadius:999, border:'none', background:T.dk, fontSize:14, fontWeight:700, color:'#fff', cursor:saving?'default':'pointer' })}>{saving?'Saving…':'Save Changes'}</button>
+      <div style={{ display: 'flex', gap: 10 }}>
+        <button onClick={fetchSecuritySettings} style={F({ flex: 1, height: 48, borderRadius: 999, border: `1px solid ${T.bdr}`, background: 'transparent', fontSize: 14, fontWeight: 500, color: T.sub, cursor: 'pointer' })}>Discard</button>
+        <button onClick={handleSaveSecurity} disabled={saving} style={F({ flex: 2, height: 48, borderRadius: 999, border: 'none', background: T.dk, fontSize: 14, fontWeight: 700, color: '#fff', cursor: saving ? 'default' : 'pointer' })}>{saving ? 'Saving…' : 'Save Changes'}</button>
       </div>
     </div>
   );

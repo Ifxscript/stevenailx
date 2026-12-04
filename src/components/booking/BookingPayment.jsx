@@ -178,6 +178,7 @@ function BookingPayment() {
         metadata: {
           bookingId: booking.id,
           orderId: booking.orderId,
+          depositOption: booking.depositOption,
         },
         onSuccess: (txn) => {
           setPhase('waiting');

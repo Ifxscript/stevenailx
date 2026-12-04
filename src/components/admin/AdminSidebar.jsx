@@ -5,7 +5,6 @@ import {
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useMobile } from '../../hooks/useMobile';
-import logoImg from '../../assets/IMG_8009-removebg-preview.png';
 import './AdminSidebar.css';
 
 function AdminSidebar({ isOpen, onClose, currentUser, onLogout }) {
@@ -18,11 +17,11 @@ function AdminSidebar({ isOpen, onClose, currentUser, onLogout }) {
   }, [currentUser?.photoURL]);
 
   const navItems = [
-    { label: 'Overview',           path: '/admin',                    icon: <BarChart3 size={18} /> },
-    { label: 'Studio Management',  path: '/admin/studio-management',  icon: <ListOrdered size={18} /> },
-    { label: 'Operations',         path: '/admin/operations',         icon: <CalendarCheck size={18} /> },
-    { label: 'Payments',           path: '/admin/payments',           icon: <ReceiptText size={18} /> },
-    { label: 'Settings',           path: '/admin/settings',           icon: <Settings size={18} /> },
+    { label: 'Overview', path: '/admin', icon: <BarChart3 size={18} /> },
+    { label: 'Studio Management', path: '/admin/studio-management', icon: <ListOrdered size={18} /> },
+    { label: 'Operations', path: '/admin/operations', icon: <CalendarCheck size={18} /> },
+    { label: 'Payments', path: '/admin/payments', icon: <ReceiptText size={18} /> },
+    { label: 'Settings', path: '/admin/settings', icon: <Settings size={18} /> },
   ];
 
   // Mobile Full-Screen Drawer (matches main site)
@@ -30,7 +29,7 @@ function AdminSidebar({ isOpen, onClose, currentUser, onLogout }) {
     return (
       <AnimatePresence>
         {isOpen && (
-          <motion.div 
+          <motion.div
             className="admin-mobile-drawer-overlay"
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -39,7 +38,7 @@ function AdminSidebar({ isOpen, onClose, currentUser, onLogout }) {
           >
             <div className="admin-drawer-content">
               <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '8px' }}>
-                <button 
+                <button
                   onClick={onClose}
                   style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--color-brown)', padding: '8px' }}
                   aria-label="Close menu"
@@ -47,7 +46,7 @@ function AdminSidebar({ isOpen, onClose, currentUser, onLogout }) {
                   <X size={28} />
                 </button>
               </div>
-              
+
               <div className="admin-drawer-flat-list">
                 {/* User Avatar & Name at top */}
                 <div className="admin-drawer-user-row">
@@ -67,8 +66,8 @@ function AdminSidebar({ isOpen, onClose, currentUser, onLogout }) {
 
                 {/* Navigation Links */}
                 {navItems.map((item) => (
-                  <Link 
-                    key={item.path} 
+                  <Link
+                    key={item.path}
                     to={item.path}
                     className={`admin-drawer-flat-link ${location.pathname === item.path ? 'active' : ''}`}
                     onClick={onClose}
@@ -85,7 +84,7 @@ function AdminSidebar({ isOpen, onClose, currentUser, onLogout }) {
 
                 <div className="admin-drawer-flat-divider" />
 
-                <button 
+                <button
                   className="admin-drawer-flat-link admin-drawer-flat-logout"
                   onClick={onLogout}
                 >
@@ -102,54 +101,8 @@ function AdminSidebar({ isOpen, onClose, currentUser, onLogout }) {
     );
   }
 
-  // Desktop Burgundy Sidebar
-  return (
-    <aside className={`admin-sidebar ${isOpen ? 'open' : ''}`}>
-      <div className="sidebar-header">
-        <div className="brand-group">
-          <img src={logoImg} alt="" className="brand-logo-img-small" />
-          <span className="brand-text">STEVENAILX</span>
-        </div>
-      </div>
-
-      <div className="sidebar-user-highlight">
-        <div className="user-avatar-large">
-          {currentUser?.photoURL && !imgError ? (
-            <img src={currentUser.photoURL} alt="" onError={() => setImgError(true)} />
-          ) : (
-            <span>{currentUser?.displayName?.charAt(0) || currentUser?.email?.charAt(0).toUpperCase()}</span>
-          )}
-        </div>
-        <div className="user-welcome">
-          <span className="welcome-label">WELCOME BACK,</span>
-          <span className="user-displayName">{currentUser?.displayName || "Anekwe Ifeanyi"}</span>
-        </div>
-      </div>
-
-      <nav className="sidebar-nav">
-        {navItems.map((item) => (
-          <Link 
-            key={item.path} 
-            to={item.path}
-            className={`nav-link ${location.pathname === item.path ? 'active' : ''}`}
-            onClick={onClose}
-          >
-            <div className="nav-link-indicator" />
-            <span className="nav-icon">{item.icon}</span>
-            <span className="nav-label">{item.label}</span>
-            {location.pathname === item.path && <ChevronRight size={14} className="active-chevron" />}
-          </Link>
-        ))}
-      </nav>
-
-      <div className="sidebar-footer">
-        <button className="logout-btn-v2" onClick={onLogout}>
-          <LogOut size={20} />
-          <span>Sign Out</span>
-        </button>
-      </div>
-    </aside>
-  );
+  // Desktop navigation is now handled by the top-bar Admin switcher popover
+  return null;
 }
 
 export default AdminSidebar;

@@ -5,6 +5,7 @@ import {
   setDoc, onSnapshot
 } from 'firebase/firestore';
 import { formatDisplayDate, formatDisplayTime } from '../../lib/bookingUtils';
+import { adminToast } from '../../lib/adminToast';
 import {
   ArrowLeft, Search, Filter, Star, Trash2, CheckCircle2,
   XCircle, MessageCircle, Calendar, Clock, ChevronRight,
@@ -14,18 +15,18 @@ import {
 
 /* ── Design tokens (same as StudioAdminMobile) ─────────── */
 const T = {
-  bg:     '#f0ebe3',
-  card:   '#fff',
-  bdr:    '#e3dbd1',
-  text:   '#1a1714',
-  sub:    '#5c5852',
-  mut:    '#8a857d',
-  mutBg:  '#ede8e0',
-  acc:    '#c94b35',
-  accBg:  '#fdf3f1',
-  dk:     '#18130e',
-  grn:    '#1a9e5a',
-  grnBg:  '#f0faf5',
+  bg: '#FAF8F7',
+  card: '#fff',
+  bdr: '#EAE2DF',
+  text: '#22191B',
+  sub: '#5B4E51',
+  mut: '#6E6568',
+  mutBg: '#F3ECEA',
+  acc: '#8B3A4A',
+  accBg: '#FDF4F6',
+  dk: '#8B3A4A',
+  grn: '#18794E',
+  grnBg: '#ECFDF3',
 };
 
 const f = (style) => ({ fontFamily: 'Inter, system-ui, sans-serif', ...style });
@@ -33,8 +34,8 @@ const f = (style) => ({ fontFamily: 'Inter, system-ui, sans-serif', ...style });
 /* ── Nav sections ──────────────────────────────────────── */
 const NAVS = [
   { id: 'bookings', l: 'Bookings' },
-  { id: 'users',    l: 'Users'    },
-  { id: 'reviews',  l: 'Reviews'  },
+  { id: 'users', l: 'Users' },
+  { id: 'reviews', l: 'Reviews' },
 ];
 
 /* ══════════════════════════════════════════════════════════
@@ -67,8 +68,8 @@ function Confirm({ open, msg, onOk, onNo }) {
           <p style={f({ fontSize: 14, color: T.text, lineHeight: 1.5, margin: 0 })}>{msg}</p>
         </div>
         <div style={{ display: 'flex', gap: 10 }}>
-          <button onClick={onNo}  style={f({ flex: 1, height: 44, borderRadius: 999, border: `1px solid ${T.bdr}`, background: 'transparent', fontSize: 14, fontWeight: 500, color: T.sub, cursor: 'pointer' })}>Cancel</button>
-          <button onClick={onOk}  style={f({ flex: 1, height: 44, borderRadius: 999, border: 'none', background: T.acc, fontSize: 14, fontWeight: 700, color: '#fff', cursor: 'pointer' })}>Confirm</button>
+          <button onClick={onNo} style={f({ flex: 1, height: 44, borderRadius: 999, border: `1px solid ${T.bdr}`, background: 'transparent', fontSize: 14, fontWeight: 500, color: T.sub, cursor: 'pointer' })}>Cancel</button>
+          <button onClick={onOk} style={f({ flex: 1, height: 44, borderRadius: 999, border: 'none', background: T.acc, fontSize: 14, fontWeight: 700, color: '#fff', cursor: 'pointer' })}>Confirm</button>
         </div>
       </div>
     </div>
@@ -85,24 +86,32 @@ function Emp({ label }) {
 
 function TabPills({ tabs, active, onChange }) {
   return (
-    <div style={{ display: 'flex', gap: 7, overflowX: 'auto', paddingBottom: 12, marginBottom: 16, WebkitOverflowScrolling: 'touch', scrollbarWidth: 'none' }}>
+    <div className="adm-subtabs" role="tablist">
       {tabs.map(t => (
-        <button key={t.id} onClick={() => onChange(t.id)} style={f({ flexShrink: 0, height: 30, padding: '0 12px', borderRadius: 999, border: `1px solid ${active === t.id ? T.acc : T.bdr}`, background: active === t.id ? T.accBg : T.card, fontSize: 12, fontWeight: active === t.id ? 700 : 500, color: active === t.id ? T.acc : T.sub, cursor: 'pointer' })}>
-          {t.label}{t.count != null ? ` (${t.count})` : ''}
+        <button
+          key={t.id}
+          type="button"
+          role="tab"
+          aria-selected={active === t.id}
+          onClick={() => onChange(t.id)}
+          className={`adm-subtab ${active === t.id ? 'active' : ''}`}
+        >
+          <span>{t.label}</span>
+          {t.count != null && <span className="adm-tab-count">{t.count}</span>}
         </button>
       ))}
     </div>
   );
 }
 
-function Sect({ id, icon, title, action, children }) {
+function Sect({ id, title, count, action, children }) {
   return (
-    <section id={id} style={{ marginBottom: 40, scrollMarginTop: 110 }}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16, gap: 8 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          {icon}
-          <h2 style={f({ fontSize: 15, fontWeight: 700, color: T.text, margin: 0 })}>{title}</h2>
-        </div>
+    <section id={id} style={{ marginBottom: 32 }}>
+      <div className="adm-section-head">
+        <h2 className="adm-section-title">
+          {title}
+          {typeof count === 'number' && <span className="adm-section-count">{count}</span>}
+        </h2>
         {action}
       </div>
       {children}
@@ -110,18 +119,24 @@ function Sect({ id, icon, title, action, children }) {
   );
 }
 
-function Divider() {
-  return <div style={{ height: 1, background: T.bdr, margin: '4px 0 32px' }} />;
-}
-
-function SectNav() {
+function SectNav({ activeTab, onSelect }) {
   return (
-    <div style={{ overflowX: 'auto', display: 'flex', gap: 7, padding: '10px 16px', background: T.bg, borderBottom: `1px solid ${T.bdr}`, WebkitOverflowScrolling: 'touch', scrollbarWidth: 'none' }}>
-      {NAVS.map(n => (
-        <a key={n.id} href={`#${n.id}`} style={f({ display: 'inline-flex', alignItems: 'center', height: 30, padding: '0 11px', borderRadius: 999, border: `1px solid ${T.bdr}`, background: T.card, fontSize: 12, fontWeight: 500, color: T.sub, textDecoration: 'none', whiteSpace: 'nowrap', flexShrink: 0 })}>
-          {n.l}
-        </a>
-      ))}
+    <div className="adm-tabs" role="tablist" aria-label="Operations sections">
+      {NAVS.map(n => {
+        const active = activeTab === n.id;
+        return (
+          <button
+            key={n.id}
+            type="button"
+            role="tab"
+            aria-selected={active}
+            className={`adm-tab ${active ? 'active' : ''}`}
+            onClick={() => onSelect(n.id)}
+          >
+            {n.l}
+          </button>
+        );
+      })}
     </div>
   );
 }
@@ -135,68 +150,80 @@ function statusStyle(status, date) {
   const isMissed = date < todayStr && status !== 'cancelled' && status !== 'completed';
   if (status === 'completed') return { bg: '#e6e9f9', cl: '#4d547f', label: 'Completed' };
   if (status === 'cancelled') return { bg: '#fee2e2', cl: '#991b1b', label: 'Cancelled' };
-  if (isMissed)               return { bg: '#fde68a', cl: '#92400e', label: 'Missed'    };
-  if (status === 'confirmed') return { bg: T.grnBg,  cl: T.grn,     label: 'Confirmed' };
-  return                             { bg: '#f9f0d9', cl: '#7a693f', label: 'Pending'   };
+  if (isMissed) return { bg: '#fde68a', cl: '#92400e', label: 'Missed' };
+  if (status === 'confirmed') return { bg: T.grnBg, cl: T.grn, label: 'Confirmed' };
+  return { bg: '#f9f0d9', cl: '#7a693f', label: 'Pending' };
 }
 
 function BookingCard({ b, onUpdateStatus }) {
   const ss = statusStyle(b.status, b.date);
   const initials = (b.clientName || 'C').charAt(0).toUpperCase();
+  const isFullPaid = b.paymentStatus === 'full_paid' || b.depositOption === 'full';
+  const isDepositPaid = b.paymentStatus === 'deposit_paid';
 
   return (
-    <div style={{ background: T.card, borderRadius: 14, boxShadow: `0 1px 4px rgba(0,0,0,.07)`, padding: '16px', marginBottom: 10 }}>
+    <div className="adm-card" style={{ padding: '16px 18px', display: 'flex', flexDirection: 'column', gap: 12 }}>
       {/* Top row */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 12 }}>
-        <div style={{ width: 40, height: 40, borderRadius: '50%', background: T.mutBg, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-          <span style={f({ fontSize: 15, fontWeight: 700, color: T.text })}>{initials}</span>
+      <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12 }}>
+        <div style={{ width: 38, height: 38, borderRadius: '50%', background: T.mutBg, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+          <span style={f({ fontSize: 14, fontWeight: 700, color: T.text })}>{initials}</span>
         </div>
-        <div style={{ flex: 1, overflow: 'hidden' }}>
-          <div style={f({ fontSize: 14, fontWeight: 700, color: T.text })}>{b.clientName}</div>
-          <div style={f({ fontSize: 12, color: T.mut, marginTop: 2 })}>{formatDisplayDate(b.date)} · {formatDisplayTime(b.timeSlot)}</div>
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div style={f({ fontSize: 14, fontWeight: 700, color: T.text, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' })} title={b.clientName}>
+            {b.clientName}
+          </div>
+          <div className="adm-tabular" style={f({ fontSize: 12, color: T.mut, marginTop: 2 })}>
+            {formatDisplayDate(b.date)} · {formatDisplayTime(b.timeSlot)}
+          </div>
         </div>
-        <span style={f({ padding: '4px 10px', borderRadius: 999, fontSize: 11, fontWeight: 700, background: ss.bg, color: ss.cl })}>{ss.label}</span>
+        <span style={f({ padding: '3px 9px', borderRadius: 999, fontSize: 11, fontWeight: 600, background: ss.bg, color: ss.cl, flexShrink: 0 })}>{ss.label}</span>
       </div>
 
       {/* Services */}
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: b.serviceType === 'home' && b.homeAddress ? 8 : 12 }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
         {b.serviceType === 'home' && (
-          <span style={f({ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '3px 9px', borderRadius: 999, background: '#fdf4f6', border: '1px solid #ebc8d1', color: '#8c3a4b', fontSize: 11, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '.04em' })}>
+          <span className="adm-badge adm-badge-accent">
             <Home size={11} /> Home Service
           </span>
         )}
+        {isFullPaid && (b.paymentStatus === 'full_paid') && (
+          <span className="adm-badge adm-badge-green">Full Payment</span>
+        )}
+        {isDepositPaid && (
+          <span className="adm-badge adm-badge-accent">30% Deposit</span>
+        )}
         {b.services?.map((s, i) => (
-          <span key={i} style={f({ padding: '3px 9px', borderRadius: 7, background: T.mutBg, color: T.sub, fontSize: 12, fontWeight: 600 })}>{s.name}</span>
+          <span key={i} className="adm-badge adm-badge-muted">{s.name}</span>
         ))}
       </div>
       {b.serviceType === 'home' && b.homeAddress && (
-        <div style={f({ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 12, fontSize: 12, color: T.sub, fontWeight: 600 })}>
-          <Home size={13} color="#8c3a4b" style={{ flexShrink: 0 }} />
+        <div style={f({ display: 'flex', alignItems: 'flex-start', gap: 6, fontSize: 12, color: T.sub, fontWeight: 500, overflowWrap: 'anywhere' })}>
+          <Home size={13} color={T.acc} style={{ flexShrink: 0, marginTop: 2 }} />
           <span>{b.homeAddress}</span>
         </div>
       )}
 
       {/* Price + actions */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-        <span style={f({ fontSize: 14, fontWeight: 700, color: T.text })}>₦{Number(b.totalPrice || 0).toLocaleString()}</span>
-        <div style={{ display: 'flex', gap: 6 }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, paddingTop: 10, borderTop: `1px solid ${T.bdr}`, flexWrap: 'wrap' }}>
+        <span className="adm-tabular" style={f({ fontSize: 15, fontWeight: 700, color: T.text })}>₦{Number(b.totalPrice || 0).toLocaleString()}</span>
+        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
           {b.clientPhone && (
             <a
               href={`https://wa.me/${b.clientPhone.replace(/[^\d]/g, '')}?text=${encodeURIComponent(`Hi ${b.clientName}! This is SteveNailX regarding your appointment on ${formatDisplayDate(b.date)}.`)}`}
               target="_blank" rel="noopener noreferrer"
-              style={{ height: 32, padding: '0 12px', borderRadius: 999, background: '#25d366', color: '#fff', border: 'none', display: 'flex', alignItems: 'center', gap: 4, textDecoration: 'none', fontSize: 12, fontWeight: 600, fontFamily: 'Inter, system-ui, sans-serif' }}
+              className="adm-btn adm-btn-sm adm-btn-success"
             >
               <MessageCircle size={13} />WhatsApp
             </a>
           )}
           {b.status === 'confirmed' && (
             <>
-              <button onClick={() => onUpdateStatus(b, 'completed')} style={f({ height: 32, padding: '0 12px', borderRadius: 999, background: T.grnBg, color: T.grn, border: 'none', fontSize: 12, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 4 })}>
+              <button type="button" onClick={() => onUpdateStatus(b, 'completed')} className="adm-btn adm-btn-sm adm-btn-primary">
                 <CheckCircle2 size={13} />Done
               </button>
               {/* Hide Cancel once payment has been made — booking is locked */}
               {b.paymentStatus !== 'deposit_paid' && b.paymentStatus !== 'full_paid' && (
-                <button onClick={() => onUpdateStatus(b, 'cancelled')} style={f({ height: 32, padding: '0 12px', borderRadius: 999, background: '#fee2e2', color: '#991b1b', border: 'none', fontSize: 12, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 4 })}>
+                <button type="button" onClick={() => onUpdateStatus(b, 'cancelled')} className="adm-btn adm-btn-sm adm-btn-danger">
                   <XCircle size={13} />Cancel
                 </button>
               )}
@@ -210,13 +237,12 @@ function BookingCard({ b, onUpdateStatus }) {
 
 function BookingsSect() {
   const [bookings, setBookings] = useState([]);
-  const [loading, setLoading]   = useState(true);
-  const [tab, setTab]           = useState('requests');
-  const [cfm, setCfm]           = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [tab, setTab] = useState('requests');
+  const [cfm, setCfm] = useState(null);
   const todayStr = new Date().toISOString().split('T')[0];
 
   useEffect(() => {
-    setLoading(true);
     const q = query(collection(db, 'bookings'), orderBy('createdAt', 'desc'));
     const unsub = onSnapshot(q, snap => {
       setBookings(snap.docs.map(d => ({ ...d.data(), docId: d.id })));
@@ -228,20 +254,20 @@ function BookingsSect() {
   const doUpdateStatus = async (b, newStatus) => {
     try {
       await updateDoc(doc(db, 'bookings', b.docId || b.id), { status: newStatus, updatedAt: new Date().toISOString() });
-      // Email is handled server-side by the onBookingUpdated Cloud Function
+      adminToast.success(`Booking marked as ${newStatus}`);
     } catch {
-      alert('Failed to update booking status. Please try again.');
+      adminToast.error('Failed to update booking status.');
     }
   };
 
-  const requests  = bookings.filter(b => b.status === 'pending');
-  const upcoming  = bookings.filter(b => b.status === 'confirmed' && b.date >= todayStr);
+  const requests = bookings.filter(b => b.status === 'pending');
+  const upcoming = bookings.filter(b => b.status === 'confirmed' && b.date >= todayStr);
   const completed = bookings.filter(b => b.status === 'completed');
   const cancelled = bookings.filter(b => b.status === 'cancelled');
 
   const tabs = [
-    { id: 'requests',  label: 'Requests',  count: requests.length  },
-    { id: 'upcoming',  label: 'Upcoming',  count: upcoming.length  },
+    { id: 'requests', label: 'Requests', count: requests.length },
+    { id: 'upcoming', label: 'Upcoming', count: upcoming.length },
     { id: 'completed', label: 'Completed', count: completed.length },
     { id: 'cancelled', label: 'Cancelled', count: cancelled.length },
   ];
@@ -253,7 +279,7 @@ function BookingsSect() {
     <div style={{ background: T.card, borderRadius: 14, boxShadow: `0 1px 4px rgba(0,0,0,.07)`, padding: '16px', marginBottom: 10, borderLeft: `3px solid #f59e0b` }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 10 }}>
         <div style={{ width: 40, height: 40, borderRadius: '50%', background: '#fef3c7', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-          <span style={f({ fontSize: 15, fontWeight: 700, color: '#92400e' })}>{(b.clientName||'C').charAt(0).toUpperCase()}</span>
+          <span style={f({ fontSize: 15, fontWeight: 700, color: '#92400e' })}>{(b.clientName || 'C').charAt(0).toUpperCase()}</span>
         </div>
         <div style={{ flex: 1 }}>
           <div style={f({ fontSize: 14, fontWeight: 700, color: T.text })}>{b.clientName}</div>
@@ -301,13 +327,13 @@ function BookingsSect() {
   const confirmMsg = () => {
     if (!cfm) return '';
     if (cfm.status === 'confirmed') return `Accept ${cfm.booking.clientName}'s request for ${formatDisplayDate(cfm.booking.date)}? They'll be notified by email.`;
-    if (cfm.status === 'cancelled')  return `Reject ${cfm.booking.clientName}'s request? They'll be notified by email.`;
-    if (cfm.status === 'completed')  return `Mark ${cfm.booking.clientName}'s appointment as completed?`;
+    if (cfm.status === 'cancelled') return `Reject ${cfm.booking.clientName}'s request? They'll be notified by email.`;
+    if (cfm.status === 'completed') return `Mark ${cfm.booking.clientName}'s appointment as completed?`;
     return `Update ${cfm.booking.clientName}'s booking?`;
   };
 
   return (
-    <Sect id="bookings" icon={<Calendar size={16} color={T.acc} />} title="Bookings">
+    <Sect id="bookings" title="Bookings" count={filtered.length}>
       {loading ? (
         <div style={{ textAlign: 'center', padding: 40 }}><Loader2 size={28} color={T.mut} className="animate-spin" /></div>
       ) : (
@@ -316,18 +342,22 @@ function BookingsSect() {
           {tab === 'requests' && (
             filtered.length === 0
               ? <Emp label="No pending requests" />
-              : filtered.map(b => <RequestCard key={b.docId || b.id} b={b} />)
+              : <div className="adm-two-col">{filtered.map(b => <RequestCard key={b.docId || b.id} b={b} />)}</div>
           )}
           {tab !== 'requests' && (
             filtered.length === 0
               ? <Emp label={`No ${tab} bookings`} />
-              : filtered.map(b => (
-                <BookingCard
-                  key={b.docId || b.id}
-                  b={b}
-                  onUpdateStatus={(booking, status) => setCfm({ booking, status })}
-                />
-              ))
+              : (
+                <div className="adm-two-col">
+                  {filtered.map(b => (
+                    <BookingCard
+                      key={b.docId || b.id}
+                      b={b}
+                      onUpdateStatus={(booking, status) => setCfm({ booking, status })}
+                    />
+                  ))}
+                </div>
+              )
           )}
         </>
       )}
@@ -346,11 +376,11 @@ function BookingsSect() {
    ══════════════════════════════════════════════════════════ */
 
 function UsersSect({ nav }) {
-  const [rawUsers, setRawUsers]   = useState([]);
-  const [bookings, setBookings]   = useState([]);
-  const [loading, setLoading]     = useState(true);
-  const [search, setSearch]       = useState('');
-  const [sortBy, setSortBy]       = useState('recent');
+  const [rawUsers, setRawUsers] = useState([]);
+  const [bookings, setBookings] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState('');
+  const [sortBy, setSortBy] = useState('recent');
   const [filterOpen, setFilterOpen] = useState(false);
   const filterRef = useRef(null);
 
@@ -499,10 +529,10 @@ function UsersSect({ nav }) {
    ══════════════════════════════════════════════════════════ */
 
 function ReviewsSect({ nav }) {
-  const [reviews, setReviews]   = useState([]);
-  const [loading, setLoading]   = useState(true);
-  const [tab, setTab]           = useState('pending');
-  const [cfm, setCfm]           = useState(null);
+  const [reviews, setReviews] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [tab, setTab] = useState('pending');
+  const [cfm, setCfm] = useState(null);
 
   useEffect(() => {
     setLoading(true);
@@ -541,7 +571,7 @@ function ReviewsSect({ nav }) {
           <div style={{ marginBottom: 18 }}>
             <label style={f({ display: 'block', fontSize: 11, fontWeight: 700, color: T.mut, marginBottom: 10, textTransform: 'uppercase', letterSpacing: '.08em' })}>Rating</label>
             <div style={{ display: 'flex', gap: 8 }}>
-              {[1,2,3,4,5].map(n => (
+              {[1, 2, 3, 4, 5].map(n => (
                 <button key={n} onClick={() => setForm(x => ({ ...x, rating: n }))} style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 2 }}>
                   <Star size={28} fill={n <= form.rating ? '#f59e0b' : 'none'} color={n <= form.rating ? '#f59e0b' : T.bdr} />
                 </button>
@@ -574,16 +604,16 @@ function ReviewsSect({ nav }) {
     nav(<Form />);
   };
 
-  const pending  = reviews.filter(r => r.status !== 'approved');
+  const pending = reviews.filter(r => r.status !== 'approved');
   const approved = reviews.filter(r => r.status === 'approved');
   const avgRating = approved.length > 0
     ? (approved.reduce((s, r) => s + (r.rating || 0), 0) / approved.length).toFixed(1)
     : '—';
 
   const tabs = [
-    { id: 'pending',  label: 'Pending',  count: pending.length  },
+    { id: 'pending', label: 'Pending', count: pending.length },
     { id: 'approved', label: 'Approved', count: approved.length },
-    { id: 'all',      label: 'All',      count: reviews.length  },
+    { id: 'all', label: 'All', count: reviews.length },
   ];
 
   const filtered = { pending, approved, all: reviews }[tab] || [];
@@ -600,8 +630,8 @@ function ReviewsSect({ nav }) {
       <div style={{ display: 'flex', gap: 8, marginBottom: 16 }}>
         {[
           { label: 'Avg Rating', value: `⭐ ${avgRating}` },
-          { label: 'Pending',    value: pending.length },
-          { label: 'Approved',   value: approved.length },
+          { label: 'Pending', value: pending.length },
+          { label: 'Approved', value: approved.length },
         ].map(stat => (
           <div key={stat.label} style={{ flex: 1, background: T.card, borderRadius: 12, padding: '12px', boxShadow: '0 1px 4px rgba(0,0,0,.07)', textAlign: 'center' }}>
             <div style={f({ fontSize: 16, fontWeight: 800, color: T.text })}>{stat.value}</div>
@@ -631,7 +661,7 @@ function ReviewsSect({ nav }) {
                         }
                       </div>
                       <div style={{ display: 'flex', gap: 2, marginTop: 5 }}>
-                        {[1,2,3,4,5].map(n => <Star key={n} size={11} fill={n <= r.rating ? '#f59e0b' : 'none'} color={n <= r.rating ? '#f59e0b' : T.bdr} />)}
+                        {[1, 2, 3, 4, 5].map(n => <Star key={n} size={11} fill={n <= r.rating ? '#f59e0b' : 'none'} color={n <= r.rating ? '#f59e0b' : T.bdr} />)}
                       </div>
                     </div>
                     <div style={{ display: 'flex', gap: 6, flexShrink: 0 }}>
@@ -663,8 +693,9 @@ function ReviewsSect({ nav }) {
    ══════════════════════════════════════════════════════════ */
 
 export default function OperationsAdminMobile() {
-  const [page, setPage]       = useState(null);
-  const scrollPos             = useRef(0);
+  const [page, setPage] = useState(null);
+  const [activeTab, setActiveTab] = useState('bookings');
+  const scrollPos = useRef(0);
 
   const nav = useCallback(p => {
     if (p) scrollPos.current = window.scrollY;
@@ -684,18 +715,11 @@ export default function OperationsAdminMobile() {
   }
 
   return (
-    <div style={{ background: T.bg, fontFamily: 'Inter, system-ui, sans-serif' }}>
-      <SectNav />
-      <div style={{ padding: '24px 16px 48px' }}>
-        <p style={{ fontSize: 10, fontWeight: 700, color: T.acc, letterSpacing: '.1em', textTransform: 'uppercase', margin: '0 0 6px' }}>Operations</p>
-        <h1 style={{ fontSize: 22, fontWeight: 800, color: T.text, margin: '0 0 28px', letterSpacing: '-.3px', lineHeight: 1.2 }}>Keep your studio<br/>running smoothly.</h1>
-
-        <BookingsSect nav={nav} />
-        <Divider />
-        <UsersSect nav={nav} />
-        <Divider />
-        <ReviewsSect nav={nav} />
-      </div>
+    <div className="adm-page">
+      <SectNav activeTab={activeTab} onSelect={setActiveTab} />
+      {activeTab === 'bookings' && <BookingsSect nav={nav} />}
+      {activeTab === 'users' && <UsersSect nav={nav} />}
+      {activeTab === 'reviews' && <ReviewsSect nav={nav} />}
     </div>
   );
 }

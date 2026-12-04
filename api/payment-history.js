@@ -13,19 +13,27 @@ export default async function handler(req, res) {
     const data = await r.json();
     if (!data.status) throw new Error(data.message || 'Paystack error');
 
-    const payments = (data.data || []).map(txn => ({
-      id: txn.reference,
-      orderId: txn.metadata?.orderId || txn.reference,
-      clientName: txn.customer?.first_name
-        ? `${txn.customer.first_name} ${txn.customer.last_name || ''}`.trim()
-        : txn.customer?.email || '',
-      clientEmail: txn.customer?.email || '',
-      amountPaid: txn.amount / 100,
-      paystackReference: txn.reference,
-      status: txn.status,
-      paidAt: txn.paid_at || '',
-      channel: txn.channel || '',
-    }));
+    const payments = (data.data || [])
+      .filter(txn => txn.domain === 'live')
+      .map(txn => ({
+        id: txn.reference,
+        orderId: txn.metadata?.orderId || txn.reference,
+        clientName: txn.customer?.first_name
+          ? `${txn.customer.first_name} ${txn.customer.last_name || ''}`.trim()
+          : txn.customer?.email || '',
+        clientEmail: txn.customer?.email || '',
+        amountPaid: txn.amount / 100,
+        paystackReference: txn.reference,
+        status: txn.status,
+        paidAt: txn.paid_at || '',
+        channel: txn.channel || '',
+        domain: txn.domain,
+        paymentType: txn.metadata?.depositOption === 'full'
+          ? 'full'
+          : txn.metadata?.depositOption === 'thirty'
+            ? 'thirty'
+            : '',
+      }));
 
     return res.status(200).json({ payments });
   } catch (err) {

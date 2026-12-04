@@ -68,6 +68,8 @@ export default async function handler(req, res) {
       status: 'confirmed',
       paymentStatus,
       paystackReference: reference,
+      paymentDomain: paystackData.data.domain || '',
+      paymentChannel: paystackData.data.channel || '',
       amountPaid,
       updatedAt: new Date().toISOString(),
     });
