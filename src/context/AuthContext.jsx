@@ -149,16 +149,17 @@ export const AuthProvider = ({ children }) => {
     return { ...result, role, isAdminUser };
   };
 
-  // Client login — Google popup, no whitelist (anyone can book)
+  // Client login — Google popup with account chooser, no whitelist (anyone can book)
   const loginAsClient = async () => {
     const provider = new GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: 'select_account' });
     const result = await signInWithPopup(auth, provider);
     return result;
   };
 
-  const sendMagicLink = (email) => {
+  const sendMagicLink = (email, redirectPath = '/admin/login') => {
     const actionCodeSettings = {
-      url: window.location.origin + '/admin/login',
+      url: window.location.origin + redirectPath,
       handleCodeInApp: true,
     };
     window.localStorage.setItem('emailForSignIn', email);

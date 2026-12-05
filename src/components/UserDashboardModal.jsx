@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import {
   X, UserRound, CalendarHeart, LogOut, ChevronRight,
   Check, Clock, MessageCircle, Loader2,
-  Settings, ShieldCheck, Star, Plus,
+  Settings, ShieldCheck, Plus,
   CreditCard, Home
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
@@ -40,7 +40,8 @@ const DashboardBookingRow = ({ booking, onReview, onResumePayment }) => {
   const isAwaitingPayment = booking.status === 'awaiting_payment';
   const isCompleted = booking.status === 'completed';
 
-  const totalPrice = booking.services?.reduce((sum, s) => sum + parseInt(s.price || 0), 0) || 0;
+  const totalPrice = booking.totalPrice || booking.services?.reduce((sum, s) => sum + parseInt(s.price || 0), 0) || 0;
+  const displayOrderId = booking.orderId && !String(booking.orderId).startsWith('bk') ? booking.orderId : null;
 
   const handleContactSteve = () => {
     const orderId = booking.orderId || booking.id || booking.docId;
@@ -49,88 +50,86 @@ const DashboardBookingRow = ({ booking, onReview, onResumePayment }) => {
     window.location.href = whatsappUrl;
   };
 
-  const statusLabel = isAwaitingPayment ? 'Payment Pending' : (booking.status || 'Upcoming');
+  const statusLabel = isAwaitingPayment
+    ? 'Payment pending'
+    : isCompleted
+      ? 'Completed'
+      : isCancelled
+        ? 'Cancelled'
+        : booking.status === 'confirmed'
+          ? 'Confirmed'
+          : 'Pending';
 
   return (
-    <div className={`ref-booking-card ${isCancelled ? 'cancelled' : ''}`}>
-      <div className="booking-card-main">
-        {/* Top Row: Date/Time & Status */}
-        <div className="booking-header-row">
-          <div className="booking-date-group">
-            <span className="booking-day">{dayName}, {dayNumber}</span>
-            <div className="booking-time-chip">
-              <Clock size={12} />
-              <span>{booking.timeSlot}</span>
-            </div>
-          </div>
-          <div className={`booking-status-tag ${isAwaitingPayment ? 'awaiting-payment' : (booking.status || 'upcoming')}`}>
-            {statusLabel}
-          </div>
+    <article className={`ud-card ${isCancelled ? 'is-cancelled' : ''}`}>
+      <div className="ud-card-top">
+        <div className="ud-card-when">
+          <span className="ud-card-date">{dayName}, {dayNumber}</span>
+          <span className="ud-card-dot" aria-hidden="true">·</span>
+          <span className="ud-card-time">
+            <Clock size={12} />
+            <span>{booking.timeSlot}</span>
+          </span>
         </div>
+        <span className={`ud-status ${isAwaitingPayment ? 'awaiting' : (booking.status || 'pending')}`}>
+          {statusLabel}
+        </span>
+      </div>
 
-        {/* Middle Row: Service Name + Home Service Badge + Order ID */}
-        <div className="booking-body-row">
-          <h4 className="booking-service-title">
-            {booking.services?.map(s => s.name).join(', ') || 'Nail Service'}
-          </h4>
-          {booking.serviceType === 'home' && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', marginTop: '4px' }}>
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '2px 8px', borderRadius: '999px', background: '#FDF4F6', border: '1px solid #EBC8D1', color: '#8C3A4B', fontSize: '0.7rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+      <div className="ud-card-body">
+        <h4 className="ud-card-title">
+          {booking.services?.map(s => s.name).join(', ') || 'Nail Service'}
+        </h4>
+
+        {(booking.serviceType === 'home' || displayOrderId) && (
+          <div className="ud-card-meta">
+            {booking.serviceType === 'home' && (
+              <span className="ud-home-pill">
                 <Home size={11} /> Home Service
               </span>
-              {booking.homeAddress && (
-                <span style={{ fontSize: '0.76rem', color: '#6b6164' }}>{booking.homeAddress}</span>
-              )}
-            </div>
-          )}
-          {(booking.orderId || booking.id) && (
-            <span style={{ fontSize: '0.75rem', color: '#6E6568', fontWeight: 600, letterSpacing: '0.04em', marginTop: '2px', display: 'block' }}>
-              {booking.orderId || booking.id}
-            </span>
-          )}
-        </div>
-
-        {/* Bottom Row: Price & Actions */}
-        <div className="booking-footer-row">
-          <div className="booking-price-tag">
-            ₦{totalPrice.toLocaleString()}
-          </div>
-
-          <div className="booking-actions-group">
-            {isUpcoming && !isCancelled && !isAwaitingPayment && (
-              <button className="ref-edit-btn" onClick={handleContactSteve}>
-                <MessageCircle size={14} />
-                <span>Contact Steve</span>
-              </button>
+            )}
+            {displayOrderId && (
+              <span className="ud-order-id">{displayOrderId}</span>
             )}
           </div>
+        )}
+
+        {booking.serviceType === 'home' && booking.homeAddress && (
+          <p className="ud-home-address">{booking.homeAddress}</p>
+        )}
+      </div>
+
+      <div className="ud-card-footer">
+        <span className="ud-card-price">₦{Number(totalPrice).toLocaleString()}</span>
+
+        <div className="ud-card-actions">
+          {isUpcoming && !isCancelled && !isAwaitingPayment && (
+            <button type="button" className="ud-action-btn" onClick={handleContactSteve}>
+              <MessageCircle size={13} />
+              <span>Contact Steve</span>
+            </button>
+          )}
+
+          {isCompleted && !isReviewed && !isCancelled && (
+            <button type="button" className="ud-action-btn review" onClick={() => onReview(booking)}>
+              <span>Leave a review</span>
+            </button>
+          )}
         </div>
       </div>
 
-      {/* Complete Payment banner for awaiting_payment bookings */}
       {isAwaitingPayment && (
         <button
-          className="complete-payment-banner"
+          type="button"
+          className="ud-pay-cta"
           onClick={() => onResumePayment(booking)}
         >
-          <CreditCard size={16} />
-          <span>Complete Payment — ₦{calculateChargeAmount(booking.depositAmount || 0).toLocaleString()} due</span>
-          <ChevronRight size={16} />
+          <CreditCard size={15} />
+          <span>Complete payment — ₦{calculateChargeAmount(booking.depositAmount || 0).toLocaleString()}</span>
+          <ChevronRight size={15} />
         </button>
       )}
-
-      {/* Review banner for completed, unreviewed bookings */}
-      {isCompleted && !isReviewed && !isCancelled && (
-        <button
-          className="review-prompt-banner"
-          onClick={() => onReview(booking)}
-        >
-          <Star size={16} fill="#f59e0b" color="#f59e0b" />
-          <span>Leave a Review</span>
-          <ChevronRight size={16} />
-        </button>
-      )}
-    </div>
+    </article>
   );
 };
 
@@ -417,123 +416,169 @@ const UserDashboardModal = ({ isOpen, onClose }) => {
             {/* Main Center Area */}
             <main className="dashboard-main">
               <header className="dashboard-header">
-                <h2>{TAB_TITLES[activeTab] || 'Dashboard'}</h2>
-                <button className="dashboard-close-btn" onClick={onClose} aria-label="Close dashboard">
-                  <X size={24} />
-                </button>
+                <div className="dashboard-header-left">
+                  <h2>{TAB_TITLES[activeTab] || 'Appointments'}</h2>
+                  {activeTab === 'appointments' && (
+                    <div className="ud-desktop-subtabs" role="tablist" aria-label="Appointment filter">
+                      <button
+                        type="button"
+                        role="tab"
+                        aria-selected={subTab === 'upcoming'}
+                        className={`ud-subtab ${subTab === 'upcoming' ? 'active' : ''}`}
+                        onClick={() => setSubTab('upcoming')}
+                      >
+                        Upcoming
+                      </button>
+                      <button
+                        type="button"
+                        role="tab"
+                        aria-selected={subTab === 'history'}
+                        className={`ud-subtab ${subTab === 'history' ? 'active' : ''}`}
+                        onClick={() => setSubTab('history')}
+                      >
+                        History
+                      </button>
+                    </div>
+                  )}
+                </div>
+
+                <div className="dashboard-header-right">
+                  <button
+                    type="button"
+                    className="ud-header-book-btn"
+                    onClick={() => { onClose(); openBookingDrawer(); }}
+                  >
+                    <Plus size={15} />
+                    <span>Book</span>
+                  </button>
+                  <button type="button" className="dashboard-close-btn" onClick={onClose} aria-label="Close">
+                    <X size={20} />
+                  </button>
+                </div>
               </header>
 
-              <div className="mobile-dashboard-tabs">
-                <button className={`mobile-tab-item ${activeTab === 'appointments' ? 'active' : ''}`} onClick={() => setActiveTab('appointments')}>Appointments</button>
-                <button className={`mobile-tab-item ${activeTab === 'settings' ? 'active' : ''}`} onClick={() => setActiveTab('settings')}>Settings</button>
+              {/* Single clean mobile tab bar (Upcoming · History · Settings) */}
+              <div className="ud-mobile-tabs" role="tablist" aria-label="Account sections">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTab === 'appointments' && subTab === 'upcoming'}
+                  className={`ud-mobile-tab ${activeTab === 'appointments' && subTab === 'upcoming' ? 'active' : ''}`}
+                  onClick={() => { setActiveTab('appointments'); setSubTab('upcoming'); }}
+                >
+                  Upcoming
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTab === 'appointments' && subTab === 'history'}
+                  className={`ud-mobile-tab ${activeTab === 'appointments' && subTab === 'history' ? 'active' : ''}`}
+                  onClick={() => { setActiveTab('appointments'); setSubTab('history'); }}
+                >
+                  History
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTab === 'settings'}
+                  className={`ud-mobile-tab ${activeTab === 'settings' ? 'active' : ''}`}
+                  onClick={() => setActiveTab('settings')}
+                >
+                  Settings
+                </button>
               </div>
 
               <div className="dashboard-content-scroll">
                 {activeTab === 'settings' ? (
                   <div className="settings-view">
-                    <p className="dashboard-section-desc">Manage your contact information and preferences.</p>
                     <div className="settings-group">
                       <div className="settings-field">
                         <label>Phone Number</label>
                         {isEditingPhone ? (
                           <div className="phone-edit-inline-v2">
-                            <input 
-                              type="tel" 
-                              value={phoneNumber} 
+                            <input
+                              type="tel"
+                              value={phoneNumber}
                               onChange={e => setPhoneNumber(e.target.value)}
-                              autoFocus 
+                              placeholder="080 0000 0000"
+                              autoFocus
                             />
                             <div className="edit-actions-v2">
-                              <button className="btn-save-v2" onClick={handleSavePhone} disabled={isSavingPhone}>
-                                {phoneSaved ? <Check size={16} /> : 'Save Changes'}
+                              <button type="button" className="btn-save-v2" onClick={handleSavePhone} disabled={isSavingPhone}>
+                                {phoneSaved ? <Check size={16} /> : 'Save'}
                               </button>
-                              <button className="btn-cancel-v2" onClick={() => setIsEditingPhone(false)}>Cancel</button>
+                              <button type="button" className="btn-cancel-v2" onClick={() => setIsEditingPhone(false)}>Cancel</button>
                             </div>
                           </div>
                         ) : (
                           <div className="phone-view-mode">
-                             <span className="phone-number-val">{phoneNumber || 'Not provided'}</span>
-                             <button className="btn-edit-inline" onClick={() => setIsEditingPhone(true)}>Edit</button>
+                            <span className="phone-number-val">{phoneNumber || 'Not provided'}</span>
+                            <button type="button" className="btn-edit-inline" onClick={() => setIsEditingPhone(true)}>Edit</button>
                           </div>
                         )}
                       </div>
 
                       <div className="settings-field">
-                        <label>Email Address</label>
+                        <label>Email</label>
                         <div className="phone-view-mode">
                           <span className="phone-number-val">{currentUser.email}</span>
-                          <ShieldCheck size={16} color="#16a34a" />
+                          <ShieldCheck size={16} color="#18794E" style={{ flexShrink: 0 }} />
                         </div>
+                      </div>
+
+                      <div className="ud-mobile-logout-wrap">
+                        <button type="button" className="btn-logout-sidebar" onClick={() => { logout(); onClose(); }}>
+                          <LogOut size={16} /> <span>Log out</span>
+                        </button>
                       </div>
                     </div>
                   </div>
                 ) : (
                   <div className="bookings-view">
-                    <div className="view-header-ref">
-                      <p className="dashboard-section-desc">See your scheduled events from your local visit history.</p>
-                    </div>
-
-                    {activeTab === 'appointments' && (
-                      <div className="ref-tab-bar-desktop">
-                        <button className={`ref-tab-pill ${subTab === 'upcoming' ? 'active' : ''}`} onClick={() => setSubTab('upcoming')}>Upcoming</button>
-                        <button className={`ref-tab-pill ${subTab === 'history' ? 'active' : ''}`} onClick={() => setSubTab('history')}>History</button>
-                      </div>
-                    )}
-
                     {loadingBookings ? (
                       <div className="loading-state-box">
-                        <Loader2 className="animate-spin" />
-                        <span>Fetching your bookings...</span>
+                        <Loader2 size={22} className="animate-spin" />
+                        <span>Loading appointments…</span>
                       </div>
                     ) : Object.keys(groupedBookings).length === 0 ? (
-                      <div className="empty-state-box">
-                        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '40px 20px', textAlign: 'center' }}>
-                          <div style={{ width: '80px', height: '80px', borderRadius: '50%', background: 'linear-gradient(135deg, #f9f0f3 0%, #fdf6f0 100%)', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '20px' }}>
-                            <CalendarHeart size={36} color="var(--color-burgundy, #8b1d41)" style={{ opacity: 0.6 }} />
-                          </div>
-                          <h3 style={{ fontSize: '1.1rem', fontWeight: 700, color: 'var(--color-brown, #3a2a2a)', margin: '0 0 8px' }}>
-                            {subTab === 'upcoming' ? 'No upcoming appointments' : 'No past appointments'}
-                          </h3>
-                          <p style={{ fontSize: '0.9rem', color: '#6E6568', margin: '0 0 24px', lineHeight: 1.5 }}>
-                            {subTab === 'upcoming' 
-                              ? 'Your scheduled appointments will appear here.' 
-                              : 'Your visit history will appear here once you complete a booking.'}
-                          </p>
-                          <button 
-                            className="book-first-cta"
-                            onClick={() => { onClose(); openBookingDrawer(); }}
-                          >
-                            Book Appointment
-                          </button>
+                      <div className="ud-empty-state">
+                        <div className="ud-empty-icon">
+                          <CalendarHeart size={26} />
                         </div>
-                      </div>
-                    ) : (
-                      <>
-                        <button 
-                          className="book-appointment-inline"
+                        <h3>
+                          {subTab === 'upcoming' ? 'No upcoming appointments' : 'No past appointments'}
+                        </h3>
+                        <p>
+                          {subTab === 'upcoming'
+                            ? 'Book a session and your appointment will appear here.'
+                            : 'Completed appointments will appear here.'}
+                        </p>
+                        <button
+                          type="button"
+                          className="book-first-cta"
                           onClick={() => { onClose(); openBookingDrawer(); }}
                         >
-                          <Plus size={16} />
-                          <span>Book Appointment</span>
+                          Book Appointment
                         </button>
-                        <div className="ref-booking-groups">
-                          {Object.entries(groupedBookings).map(([month, items]) => (
-                            <div key={month} className="ref-month-group">
-                              <h3 className="ref-month-label">{month}</h3>
-                              <div className="ref-booking-list">
-                                {items.map(b => (
-                                  <DashboardBookingRow
-                                    key={b.id}
-                                    booking={b}
-                                    onReview={setReviewingBooking}
-                                    onResumePayment={handleResumePayment}
-                                  />
-                                ))}
-                              </div>
+                      </div>
+                    ) : (
+                      <div className="ref-booking-groups">
+                        {Object.entries(groupedBookings).map(([month, items]) => (
+                          <section key={month} className="ref-month-group">
+                            <h3 className="ref-month-label">{month}</h3>
+                            <div className="ud-cards-grid">
+                              {items.map(b => (
+                                <DashboardBookingRow
+                                  key={b.id}
+                                  booking={b}
+                                  onReview={setReviewingBooking}
+                                  onResumePayment={handleResumePayment}
+                                />
+                              ))}
                             </div>
-                          ))}
-                        </div>
-                      </>
+                          </section>
+                        ))}
+                      </div>
                     )}
                   </div>
                 )}
@@ -548,13 +593,13 @@ const UserDashboardModal = ({ isOpen, onClose }) => {
         <div className="resume-payment-overlay">
           {resumePhase === 'initiating' && (
             <div className="resume-payment-card">
-              <Loader2 size={36} className="animate-spin" style={{ color: '#c94b35' }} />
+              <Loader2 size={32} className="animate-spin" style={{ color: '#8B3A4A' }} />
               <p>Opening payment…</p>
             </div>
           )}
           {resumePhase === 'waiting' && (
             <div className="resume-payment-card">
-              <Loader2 size={36} className="animate-spin" style={{ color: '#c94b35' }} />
+              <Loader2 size={32} className="animate-spin" style={{ color: '#8B3A4A' }} />
               <h4>Waiting for your transfer…</h4>
               <p>We check every 5 seconds. Bank transfers usually land within 2 minutes.</p>
               <div className="resume-amount-chip">
@@ -564,10 +609,10 @@ const UserDashboardModal = ({ isOpen, onClose }) => {
           )}
           {resumePhase === 'error' && (
             <div className="resume-payment-card">
-              <p style={{ color: '#c94b35', marginBottom: 16 }}>{resumeError}</p>
+              <p style={{ color: '#8B3A4A', marginBottom: 16 }}>{resumeError}</p>
               <button
-                className="step-continue-btn confirm"
-                style={{ fontSize: '0.9rem', padding: '10px 20px' }}
+                type="button"
+                className="book-first-cta"
                 onClick={() => { setResumePhase(null); setResumeBooking(null); setResumeError(''); }}
               >
                 Close

@@ -12,7 +12,7 @@ import logo from '../assets/IMG_8009-removebg-preview.png';
 
 function Navbar({ onOpenPortfolio }) {
   const { brand, footer } = useLandingPage();
-  const { currentUser, isAdmin, isMarketer, loginAsClient, logout, isDashboardOpen, setIsDashboardOpen, openDashboard } = useAuth();
+  const { currentUser, isAdmin, isMarketer, logout, isDashboardOpen, setIsDashboardOpen, openDashboard } = useAuth();
   const { openBookingDrawer } = useBooking();
   const navigate = useNavigate();
   const location = useLocation();
@@ -87,21 +87,15 @@ function Navbar({ onOpenPortfolio }) {
     }
   };
 
-  const handleAccountClick = async () => {
+  const handleAccountClick = () => {
     if (currentUser) {
       if (window.innerWidth >= 768) {
         setIsMenuOpen(false);
         openDashboard('upcoming');
-      } else {
-        // Handled directly inside the mobile drawer mapping
       }
     } else {
-      try {
-        await loginAsClient();
-        setIsMenuOpen(false);
-      } catch (error) {
-        console.error("Login failed:", error);
-      }
+      setIsMenuOpen(false);
+      navigate('/login', { state: { from: location.pathname + location.search } });
     }
   };
 
