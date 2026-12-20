@@ -7,11 +7,12 @@ import { useMobile } from '../../hooks/useMobile';
 import {
   BarChart3, Settings, Image as ImageIcon, LogOut,
   ChevronRight, CalendarCheck, ArrowUpRight,
-  LayoutGrid, Zap, Wallet, Check, Star, Users, TrendingUp, Clock
+  LayoutGrid, Zap, Wallet, Check, Star, Users, TrendingUp, Clock, Activity
 } from 'lucide-react';
 import StudioManagementPage from './StudioManagementPage';
 import OperationsPage from './OperationsPage';
 import PaymentsPage from './PaymentsPage';
+import AuditPage from './AuditPage';
 import SettingsPage from '../../components/admin/SettingsPage';
 import { AdminToaster } from '../../components/admin/AdminToast';
 import '../../styles/admin-tokens.css';
@@ -56,6 +57,7 @@ function AdminDashboard() {
     { label: 'Studio Management', desc: 'Manage your studio settings',        path: '/admin/studio-management', icon: <LayoutGrid size={19} strokeWidth={1.8} /> },
     { label: 'Operations',        desc: 'Control operations and workflows',   path: '/admin/operations',        icon: <Zap size={19} strokeWidth={1.8} /> },
     { label: 'Payments',          desc: 'Handle transactions and payouts',    path: '/admin/payments',          icon: <Wallet size={19} strokeWidth={1.8} /> },
+    { label: 'Audit & Profit',    desc: 'Track site activity and profit',     path: '/admin/audit',             icon: <Activity size={19} strokeWidth={1.8} /> },
     { label: 'Settings',          desc: 'Configure your account preferences', path: '/admin/settings',          icon: <Settings size={19} strokeWidth={1.8} /> },
   ];
 
@@ -177,6 +179,7 @@ function AdminDashboard() {
             <Route path="/studio-management" element={<StudioManagementPage />} />
             <Route path="/operations" element={<OperationsPage />} />
             <Route path="/payments" element={<PaymentsPage />} />
+            <Route path="/audit" element={<AuditPage />} />
             <Route path="/content" element={<Navigate to="/admin/studio-management" replace />} />
             <Route path="/services" element={<Navigate to="/admin/studio-management" replace />} />
             <Route path="/portfolio" element={<Navigate to="/admin/studio-management" replace />} />

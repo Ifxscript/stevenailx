@@ -1,0 +1,282 @@
+/* ==========================================================
+   AUDIT & PROFIT MANAGER — Responsive Ledgers & Forms
+   ========================================================== */
+
+.aud-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px;
+  margin-bottom: 16px;
+}
+
+.aud-search-wrap {
+  position: relative;
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+.aud-search-icon {
+  position: absolute;
+  left: 11px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--adm-muted);
+  pointer-events: none;
+}
+
+.aud-search-wrap .adm-input {
+  width: 100%;
+  padding-left: 34px;
+  box-sizing: border-box;
+}
+
+.aud-pill-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px;
+  background: var(--adm-surface-muted);
+  border-radius: 999px;
+}
+
+.aud-pill {
+  height: 30px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: var(--adm-muted);
+  font-family: var(--adm-font);
+  font-size: 0.78rem;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 150ms var(--adm-ease-out), color 150ms var(--adm-ease-out), transform 120ms var(--adm-ease-out);
+}
+
+.aud-pill:active {
+  transform: scale(0.97);
+}
+
+.aud-pill.active {
+  background: var(--adm-surface);
+  color: var(--adm-ink);
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(34, 25, 27, 0.08);
+}
+
+/* Desktop Ledger Table */
+.aud-table-wrap {
+  overflow-x: auto;
+}
+
+.aud-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.83rem;
+}
+
+.aud-table th {
+  text-align: left;
+  padding: 11px 16px;
+  font-size: 0.71rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--adm-muted);
+  border-bottom: 1px solid var(--adm-border);
+  white-space: nowrap;
+}
+
+.aud-table th.right,
+.aud-table td.right {
+  text-align: right;
+}
+
+.aud-table td {
+  padding: 13px 16px;
+  border-bottom: 1px solid var(--adm-border);
+  vertical-align: middle;
+  color: var(--adm-ink);
+}
+
+.aud-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .aud-table tbody tr:hover {
+    background: #FCF9F8;
+  }
+}
+
+.aud-actor-name {
+  font-weight: 600;
+  color: var(--adm-ink);
+  line-height: 1.3;
+}
+
+.aud-actor-sub {
+  font-size: 0.74rem;
+  color: var(--adm-muted);
+  overflow-wrap: anywhere;
+  margin-top: 2px;
+}
+
+.aud-mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.75rem;
+  color: var(--adm-sub);
+  overflow-wrap: anywhere;
+}
+
+.aud-event-dot {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--adm-sub);
+  white-space: nowrap;
+}
+
+.aud-event-dot::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--adm-border-strong);
+}
+
+.aud-event-dot.click::before {
+  background: var(--adm-accent);
+}
+
+.aud-event-dot.page_view::before {
+  background: var(--adm-ink);
+}
+
+/* Mobile cards */
+.aud-cards-mobile {
+  display: none;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.aud-mobile-card {
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.aud-mobile-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Expense form */
+.aud-expense-form {
+  padding: 18px 20px;
+  margin-bottom: 20px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  align-items: end;
+}
+
+.aud-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.aud-field label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--adm-sub);
+}
+
+.aud-field .adm-input,
+.aud-field .adm-select {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.aud-field-wide {
+  grid-column: span 2;
+}
+
+.aud-form-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.aud-profit-pos {
+  color: var(--adm-green);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.aud-profit-neg {
+  color: var(--adm-red);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.aud-del-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--adm-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 140ms var(--adm-ease-out), color 140ms var(--adm-ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .aud-del-btn:hover {
+    background: var(--adm-red-bg);
+    color: var(--adm-red);
+  }
+}
+
+@media (max-width: 820px) {
+  .aud-expense-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .aud-field-wide {
+    grid-column: span 2;
+  }
+}
+
+@media (max-width: 768px) {
+  .aud-table-wrap {
+    display: none;
+  }
+
+  .aud-cards-mobile {
+    display: flex;
+  }
+
+  .aud-expense-form {
+    grid-template-columns: 1fr;
+  }
+
+  .aud-field-wide {
+    grid-column: span 1;
+  }
+}

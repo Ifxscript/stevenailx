@@ -13,6 +13,7 @@ import BlogPage from './pages/BlogPage';
 import BlogPostPage from './pages/BlogPostPage';
 import LegalPage from './pages/LegalPage';
 import ClientLoginPage from './pages/ClientLoginPage';
+import AuditTracker from './components/AuditTracker';
 import ProtectedRoute from './components/admin/ProtectedRoute';
 import ProtectedBlogRoute from './components/blog/ProtectedBlogRoute';
 
@@ -55,6 +56,7 @@ function App() {
           <BookingProvider>
             <div className="app">
               <ScrollToTop />
+              <AuditTracker />
               <Routes>
                 {/* Main Site Routes */}
                 <Route path="/" element={<LandingPage />} />

@@ -80,6 +80,23 @@ service cloud.firestore {
       allow update, delete: if isAdmin();
     }
 
+    // Audit logs — public append-only (known & anonymous visitors), admin read/delete
+    match /audit_logs/{logId} {
+      allow create: if request.resource.data.keys().hasAll(['event', 'path', 'visitorId', 'createdAt'])
+        && request.resource.data.event is string
+        && request.resource.data.path is string
+        && request.resource.data.visitorId is string
+        && request.resource.data.event.size() <= 40
+        && request.resource.data.path.size() <= 300;
+      allow read, delete: if isAdmin();
+      allow update: if false;
+    }
+
+    // Studio expenses — admin only (for Profit Audit)
+    match /expenses/{expenseId} {
+      allow read, write: if isAdmin();
+    }
+
     // Mail (Trigger Email extension) — server/admin only
     match /mail/{doc} {
       allow read, write: if false;
